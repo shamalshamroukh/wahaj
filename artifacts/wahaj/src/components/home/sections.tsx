@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, Scale, PiggyBank, Gem, Info, FlaskConical, TrendingUp, TrendingDown } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { DEMO_PRICES } from "@/lib/demo-prices";
-import { Eyebrow, Logo, Reveal, Sparkle, HERO_GOLD_VISUAL } from "./shared";
+import { Eyebrow, HeroLogo, Logo, Reveal, Sparkle, HERO_GOLD_VISUAL } from "./shared";
 
 type AuthFn = (m: "login" | "register") => void;
 
@@ -18,6 +18,15 @@ export function Hero({ onAuth }: { onAuth: AuthFn }) {
 
       <div key={lang} className="relative mx-auto max-w-7xl w-full px-5 md:px-10 pt-28 pb-20 grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
         <div className="lg:col-span-7 min-w-0">
+          <motion.div
+            initial={{ opacity: 1, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+            className="mb-6"
+          >
+            <HeroLogo />
+          </motion.div>
+
           <motion.div initial={{ opacity: 1, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
             <Eyebrow dark>{t.hero.eyebrow}</Eyebrow>
           </motion.div>

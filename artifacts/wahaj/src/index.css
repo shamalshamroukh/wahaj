@@ -447,3 +447,30 @@ html[lang='ar'] .font-display { font-family: 'Tajawal', 'IBM Plex Sans Arabic', 
 .shimmer::before{content:'';position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,rgba(217,185,113,.18),transparent);animation:shimmer 5s ease-in-out infinite}
 @keyframes twinkle {0%,100%{opacity:.25;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
 .twinkle{animation:twinkle 4s ease-in-out infinite}
+@keyframes hero-logo-sweep {
+  0% { transform: translateX(-140%) skewX(-20deg); opacity: 0; }
+  6% { opacity: 1; }
+  30% { transform: translateX(240%) skewX(-20deg); opacity: 1; }
+  34% { transform: translateX(240%) skewX(-20deg); opacity: 0; }
+  100% { transform: translateX(240%) skewX(-20deg); opacity: 0; }
+}
+.hero-logo-shimmer-band {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 248, 224, 0.14) 28%, rgba(255, 250, 232, 0.78) 50%, rgba(255, 248, 224, 0.14) 72%, transparent 100%);
+  animation: hero-logo-sweep 5s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+@keyframes hero-sparkle-pulse {
+  0%, 100% { opacity: 0.15; transform: translate(-50%, -50%) scale(0.75); }
+  26% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.18); }
+  45% { opacity: 0.35; transform: translate(-50%, -50%) scale(0.92); }
+  72% { opacity: 0.65; transform: translate(-50%, -50%) scale(1.05); }
+}
+.hero-sparkle-twinkle {
+  animation: hero-sparkle-pulse 5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-logo-shimmer-band,
+  .hero-sparkle-twinkle {
+    animation: none;
+    opacity: 0;
+  }
+}

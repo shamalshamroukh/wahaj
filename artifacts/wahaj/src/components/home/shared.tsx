@@ -15,6 +15,48 @@ export function Logo({ className = "h-12" }: { className?: string }) {
   );
 }
 
+export function HeroLogo() {
+  const maskStyle = {
+    maskImage: `url(${LOGO})`,
+    WebkitMaskImage: `url(${LOGO})`,
+    maskSize: "100% 100%",
+    WebkitMaskSize: "100% 100%",
+    maskRepeat: "no-repeat",
+    WebkitMaskRepeat: "no-repeat",
+    maskPosition: "center",
+    WebkitMaskPosition: "center",
+  } as const;
+
+  return (
+    <div
+      className="relative inline-block w-[155px] sm:w-[180px] md:w-[205px] select-none"
+      data-testid="hero-logo-animated"
+    >
+      <img
+        src={LOGO}
+        alt="WAHAJ وهج"
+        className="block w-full h-auto object-contain"
+      />
+      {/* Metallic gold shimmer masked strictly to the logo lettering */}
+      <div
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+        style={maskStyle}
+        aria-hidden
+      >
+        <div className="hero-logo-shimmer-band absolute inset-y-0 left-0 w-[44%]" />
+      </div>
+      {/* Subtle twinkling glow aligned to the existing logo sparkle */}
+      <span
+        className="hero-sparkle-twinkle pointer-events-none absolute block h-6 w-6 mix-blend-screen"
+        style={{ left: "85.31%", top: "19.60%" }}
+        aria-hidden
+      >
+        <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(255,250,225,0.95)_0%,rgba(217,185,113,0.45)_38%,transparent_72%)]" />
+      </span>
+    </div>
+  );
+}
+
 export function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
   return (
     <motion.div
