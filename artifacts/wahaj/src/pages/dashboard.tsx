@@ -16,6 +16,7 @@ import {
 import { useI18n, type Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { Eyebrow, Logo } from "@/components/home/shared";
+import { GoldPricePanel } from "@/components/pricing/gold-price-panel";
 
 const PILLAR_ICONS = [Scale, PiggyBank, Gem];
 
@@ -159,6 +160,10 @@ export default function DashboardPage() {
               <div className="mt-1.5 text-sm font-semibold text-[#F7F4ED]">{memberDate}</div>
             </div>
           </div>
+        </section>
+
+        <section className="rounded-2xl bg-[#F7F4ED] border border-[#11241F]/12 border-t-2 border-t-[#D9B971] p-6 md:p-8">
+          <GoldPricePanel />
         </section>
 
         {/* Profile management backed by Supabase public.profiles + RLS */}

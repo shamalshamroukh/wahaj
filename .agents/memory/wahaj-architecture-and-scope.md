@@ -15,6 +15,10 @@ description: Standing user requirements for WAHAJ stack, Supabase backend, prici
   **Why:** User requirement for financial transparency and trust.
   **How to apply:** Even on the homepage preview, label demo prices explicitly as demo data until the live pricing API is wired.
 
+- **Indicative-price wording**: Label raw spot values `السعر المرجعي للذهب الخام` in Arabic and `Indicative Gold Spot Price` in English; never call them official Kuwaiti retail prices.
+  **Why:** The displayed calculation is an estimated raw market value and excludes retail-specific costs.
+  **How to apply:** Keep this wording and the retail-price disclaimer on every WAHAJ surface that displays spot-derived prices.
+
 - **Feature accuracy & strict MVP scope**:
   - **Gold Balance (ميزان الذهب)**: Raw gold value, price difference, estimated resale value, and break-even calculations. Do NOT assume the entire price difference is a making charge.
   - **Gold Goals (حصّالتي الذهبية)**: Savings calculations, contribution logging, progress tracking, and price scenario simulations.

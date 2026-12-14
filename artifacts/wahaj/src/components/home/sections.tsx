@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
-import { ArrowUpRight, Scale, PiggyBank, Gem, Info, FlaskConical } from "lucide-react";
+import { ArrowUpRight, Scale, PiggyBank, Gem, Info } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import { DEMO_PRICES } from "@/lib/demo-prices";
+import { GoldPricePanel } from "@/components/pricing/gold-price-panel";
 import { Eyebrow, HeroLogo, Logo, Reveal, Sparkle, HERO_GOLD_VISUAL } from "./shared";
 
 type AuthFn = (m: "login" | "register") => void;
@@ -161,89 +161,10 @@ export function Hero({ onAuth }: { onAuth: AuthFn }) {
 }
 
 export function Prices() {
-  const { t, lang } = useI18n();
   return (
     <section id="prices" className="bg-[#F7F4ED] py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-5 md:px-10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-          <Reveal>
-            <Eyebrow>{t.prices.eyebrow}</Eyebrow>
-            <h2 className="font-display text-4xl md:text-5xl lg:text-6xl text-[#11241F] mt-4 leading-tight">{t.prices.title}</h2>
-          </Reveal>
-          <Reveal delay={0.1} className="flex flex-col items-start md:items-end gap-2.5">
-            <span
-              className="inline-flex items-center gap-2 rounded-full border border-[#B8964A] bg-[#D9B971]/25 text-[#11241F] px-4 py-1.5 text-xs sm:text-sm font-semibold tracking-wide"
-              data-testid="badge-demo-data"
-            >
-              <FlaskConical className="h-4 w-4 text-[#8C6A24]" />
-              {t.prices.badge}
-            </span>
-            <span className="text-sm text-[#222222]/80 font-medium" data-testid="text-price-source">
-              {t.prices.source}
-            </span>
-          </Reveal>
-        </div>
-
-        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {DEMO_PRICES.map((p, i) => (
-            <Reveal key={p.karat} delay={i * 0.06}>
-              <article
-                className="group relative h-full rounded-2xl bg-[#FCFBF7] border border-[#11241F]/12 border-t-2 border-t-[#D9B971] p-6 md:p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:bg-[#11241F] hover:border-[#D9B971]/60 hover:shadow-[0_20px_45px_-20px_rgba(17,36,31,0.45)]"
-                data-testid={`card-price-${p.karat}`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="inline-flex items-baseline gap-1.5">
-                      <span className="font-display text-4xl md:text-5xl font-bold text-[#11241F] group-hover:text-[#D9B971] transition-colors">
-                        {p.karat}
-                      </span>
-                      <span className="text-base font-semibold text-[#8C6A24] group-hover:text-[#D9B971]/90 transition-colors">
-                        {lang === "ar" ? `${t.prices.karat}` : "K"}
-                      </span>
-                    </div>
-                    <div className="text-sm text-[#222222]/75 group-hover:text-[#F7F4ED]/80 mt-1.5 font-medium">
-                      {t.prices.purity} <span dir="ltr" className="tabular-nums">{p.purity}</span>
-                    </div>
-                  </div>
-                  <span className="shrink-0 rounded-full border border-[#B8964A]/60 bg-[#D9B971]/15 group-hover:bg-[#D9B971]/20 group-hover:border-[#D9B971]/50 text-[#6F5219] group-hover:text-[#D9B971] px-2.5 py-1 text-xs font-semibold">
-                    {t.prices.badge}
-                  </span>
-                </div>
-
-                <div className="mt-8 pt-6 border-t border-[#11241F]/10 group-hover:border-[#D9B971]/20 transition-colors">
-                  <div className="flex items-baseline gap-2.5">
-                    <span
-                      className="text-3xl md:text-[2.15rem] font-bold tracking-tight tabular-nums text-[#11241F] group-hover:text-[#F7F4ED] transition-colors"
-                      dir="ltr"
-                      data-testid={`text-price-${p.karat}`}
-                    >
-                      {p.price.toFixed(3)}
-                    </span>
-                    <span className="text-base font-semibold text-[#8C6A24] group-hover:text-[#D9B971] transition-colors">
-                      {t.prices.currency}
-                    </span>
-                  </div>
-
-                  <div className="mt-2.5 text-sm">
-                    <span className="text-[#222222]/75 group-hover:text-[#F7F4ED]/75 font-medium">
-                      {t.prices.perGram}
-                    </span>
-                  </div>
-                </div>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal delay={0.15}>
-          <div
-            className="mt-8 flex items-start gap-3.5 rounded-xl bg-[#11241F]/[0.05] border border-[#11241F]/15 p-5 text-sm md:text-base text-[#222222]/85 leading-relaxed"
-            data-testid="text-price-disclaimer"
-          >
-            <Info className="h-5 w-5 shrink-0 text-[#8C6A24] mt-0.5" strokeWidth={1.75} />
-            <p>{t.prices.disclaimer}</p>
-          </div>
-        </Reveal>
+        <GoldPricePanel large />
       </div>
     </section>
   );
