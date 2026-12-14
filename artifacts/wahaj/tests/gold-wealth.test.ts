@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import {
+  classifyGoldWealthSaveError,
   calculateGoldWealthPortfolio,
   calculateGoldWealthValuation,
+  createGoldWealthObjectPath,
   createGoldWealthFormSchema,
   getGoldWealthPrice,
   sumWeightByCategory,
@@ -54,6 +56,29 @@ test("migration scopes private attachment reads to the current storage object", 
   assert.match(migration, /item\.id::text = \(storage\.foldername\(objects\.name\)\)\[2\]/);
   assert.match(migration, /item\.photo_path = objects\.name/);
   assert.match(migration, /item\.receipt_path = objects\.name/);
+  assert.match(migration, /gold_wealth_photos_owner_upload[\s\S]*?storage\.foldername\(objects\.name\)[\s\S]*?item\.id::text = \(storage\.foldername\(objects\.name\)\)\[2\]/);
+  assert.match(migration, /gold_wealth_receipts_owner_upload[\s\S]*?storage\.foldername\(objects\.name\)[\s\S]*?item\.id::text = \(storage\.foldername\(objects\.name\)\)\[2\]/);
+});
+
+test("builds owner/item scoped paths with safe MIME-derived extensions", () => {
+  assert.equal(createGoldWealthObjectPath("user-id", "item-id", "image/png", "file-id"), "user-id/item-id/file-id.png");
+  assert.equal(createGoldWealthObjectPath("user-id", "item-id", "image/jpeg", "file-id"), "user-id/item-id/file-id.jpg");
+  assert.equal(createGoldWealthObjectPath("user-id", "item-id", "image/webp", "file-id"), "user-id/item-id/file-id.webp");
+  assert.equal(createGoldWealthObjectPath("user-id", "item-id", "application/pdf", "file-id"), "user-id/item-id/file-id.pdf");
+  assert.throws(() => createGoldWealthObjectPath("user-id", "item-id", "text/plain", "file-id"));
+});
+
+test("classifies Supabase Storage policy, file, and network errors", () => {
+  assert.equal(classifyGoldWealthSaveError({
+    name: "StorageApiError",
+    statusCode: "403",
+    error: "AccessDenied",
+    message: "new row violates row-level security policy",
+  }), "storagePolicy");
+  assert.equal(classifyGoldWealthSaveError({ message: "mime type application/pdf is not allowed" }), "fileType");
+  assert.equal(classifyGoldWealthSaveError({ statusCode: "413", message: "Payload too large" }), "fileSize");
+  assert.equal(classifyGoldWealthSaveError(new TypeError("Failed to fetch")), "network");
+  assert.equal(classifyGoldWealthSaveError({ message: "Database unavailable" }), "save");
 });
 
 test("validates required portfolio fields and safely rejects invalid amounts", () => {
@@ -170,9 +195,13 @@ test("validates private attachment MIME types, empty files, and size limits", ()
   };
   const photo = (type: string, size: number) => ({ type, size }) as File;
 
-  assert.equal(validateGoldWealthFile(photo("image/png", 1024), "photo", messages), null);
+  for (const type of ["image/jpeg", "image/png", "image/webp"]) {
+    assert.equal(validateGoldWealthFile(photo(type, 1024), "photo", messages), null);
+    assert.equal(validateGoldWealthFile(photo(type, 1024), "receipt", messages), null);
+  }
   assert.equal(validateGoldWealthFile(photo("application/pdf", 1024), "photo", messages), messages.fileTypeError);
   assert.equal(validateGoldWealthFile(photo("application/pdf", 1024), "receipt", messages), null);
+  assert.equal(validateGoldWealthFile(photo("text/plain", 1024), "receipt", messages), messages.fileTypeError);
   assert.equal(validateGoldWealthFile(photo("image/png", 0), "photo", messages), messages.fileEmptyError);
   assert.equal(validateGoldWealthFile(photo("image/png", 8 * 1024 * 1024 + 1), "photo", messages), messages.fileSizeError);
   assert.equal(validateGoldWealthFile(photo("application/pdf", 15 * 1024 * 1024 + 1), "receipt", messages), messages.fileSizeError);

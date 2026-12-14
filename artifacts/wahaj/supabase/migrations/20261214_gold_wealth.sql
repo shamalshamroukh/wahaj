@@ -102,7 +102,7 @@ create policy gold_wealth_photos_owner_read
   to authenticated
   using (
     bucket_id = 'wahaj-gold-wealth-photos'
-    and (storage.foldername(name))[1] = (select auth.uid())::text
+    and (storage.foldername(objects.name))[1] = (select auth.uid())::text
     and exists (
       select 1
       from public.gold_wealth_items as item
@@ -119,12 +119,12 @@ create policy gold_wealth_photos_owner_upload
   to authenticated
   with check (
     bucket_id = 'wahaj-gold-wealth-photos'
-    and (storage.foldername(name))[1] = (select auth.uid())::text
+    and (storage.foldername(objects.name))[1] = (select auth.uid())::text
     and exists (
       select 1
       from public.gold_wealth_items as item
       where item.user_id = (select auth.uid())
-        and item.id::text = (storage.foldername(name))[2]
+        and item.id::text = (storage.foldername(objects.name))[2]
     )
   );
 
@@ -135,7 +135,7 @@ create policy gold_wealth_photos_owner_delete
   to authenticated
   using (
     bucket_id = 'wahaj-gold-wealth-photos'
-    and (storage.foldername(name))[1] = (select auth.uid())::text
+    and (storage.foldername(objects.name))[1] = (select auth.uid())::text
   );
 
 drop policy if exists gold_wealth_receipts_owner_read on storage.objects;
@@ -145,7 +145,7 @@ create policy gold_wealth_receipts_owner_read
   to authenticated
   using (
     bucket_id = 'wahaj-gold-wealth-receipts'
-    and (storage.foldername(name))[1] = (select auth.uid())::text
+    and (storage.foldername(objects.name))[1] = (select auth.uid())::text
     and exists (
       select 1
       from public.gold_wealth_items as item
@@ -162,12 +162,12 @@ create policy gold_wealth_receipts_owner_upload
   to authenticated
   with check (
     bucket_id = 'wahaj-gold-wealth-receipts'
-    and (storage.foldername(name))[1] = (select auth.uid())::text
+    and (storage.foldername(objects.name))[1] = (select auth.uid())::text
     and exists (
       select 1
       from public.gold_wealth_items as item
       where item.user_id = (select auth.uid())
-        and item.id::text = (storage.foldername(name))[2]
+        and item.id::text = (storage.foldername(objects.name))[2]
     )
   );
 
@@ -178,5 +178,5 @@ create policy gold_wealth_receipts_owner_delete
   to authenticated
   using (
     bucket_id = 'wahaj-gold-wealth-receipts'
-    and (storage.foldername(name))[1] = (select auth.uid())::text
+    and (storage.foldername(objects.name))[1] = (select auth.uid())::text
   );

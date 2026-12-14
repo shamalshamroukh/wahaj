@@ -54,6 +54,13 @@ export interface GoldWealthPortfolioSummary {
   completePricing: boolean;
 }
 
+export type GoldWealthSaveErrorKind =
+  | "storagePolicy"
+  | "fileType"
+  | "fileSize"
+  | "network"
+  | "save";
+
 const THREE_DECIMAL_PATTERN = /^(?:\d+|\d*\.\d{1,3})$/;
 
 function amountField(messages: GoldWealthFormMessages, minimum: number, rangeError: string) {
@@ -111,6 +118,53 @@ export function validateGoldWealthFile(
   if (!allowedTypes.has(file.type)) return messages.fileTypeError;
   if (file.size > maxSize) return messages.fileSizeError;
   return null;
+}
+
+const MIME_EXTENSION: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "application/pdf": "pdf",
+};
+
+export function createGoldWealthObjectPath(
+  userId: string,
+  itemId: string,
+  mimeType: string,
+  fileId = crypto.randomUUID(),
+) {
+  const extension = MIME_EXTENSION[mimeType];
+  if (!extension) throw new Error("Unsupported file type.");
+  return `${userId}/${itemId}/${fileId}.${extension}`;
+}
+
+export function classifyGoldWealthSaveError(error: unknown): GoldWealthSaveErrorKind {
+  const fragments: string[] = [];
+  const visited = new Set<object>();
+
+  function collect(value: unknown, depth = 0) {
+    if (depth > 3 || value == null) return;
+    if (typeof value === "string" || typeof value === "number") {
+      fragments.push(String(value));
+      return;
+    }
+    if (typeof value !== "object" || visited.has(value)) return;
+    visited.add(value);
+    for (const key of ["name", "message", "error", "code", "errorCode", "status", "statusCode", "cause"]) {
+      collect((value as Record<string, unknown>)[key], depth + 1);
+    }
+  }
+
+  collect(error);
+  const details = fragments.join(" ").toLowerCase();
+
+  if (/row.level security|row level security|accessdenied|\b42501\b|(?:status|statuscode)?\s*[:=]?\s*403\b/.test(details)) {
+    return "storagePolicy";
+  }
+  if (/mime|content.?type|file.?type|unsupported media/.test(details)) return "fileType";
+  if (/file.?size|too large|entity too large|payload too large|\b413\b/.test(details)) return "fileSize";
+  if (/failed to fetch|network|timeout|offline/.test(details)) return "network";
+  return "save";
 }
 
 export function getGoldWealthPrice(

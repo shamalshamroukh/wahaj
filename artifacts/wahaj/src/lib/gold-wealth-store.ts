@@ -1,4 +1,5 @@
 import {
+  createGoldWealthObjectPath,
   validateGoldWealthFile,
   type GoldWealthFormValues,
 } from "./gold-wealth";
@@ -34,13 +35,6 @@ type StoredFile = {
   path: string;
 };
 
-const MIME_EXTENSION: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "application/pdf": "pdf",
-};
-
 function toItemPayload(values: GoldWealthFormValues) {
   return {
     name: values.name.trim(),
@@ -63,12 +57,6 @@ function assertValidFile(file: File, kind: "photo" | "receipt") {
   if (error) throw new Error(error);
 }
 
-function createFilePath(userId: string, itemId: string, file: File) {
-  const extension = MIME_EXTENSION[file.type];
-  if (!extension) throw new Error("Unsupported file type.");
-  return `${userId}/${itemId}/${crypto.randomUUID()}.${extension}`;
-}
-
 async function uploadFile(
   userId: string,
   itemId: string,
@@ -77,7 +65,7 @@ async function uploadFile(
 ): Promise<StoredFile> {
   assertValidFile(file, kind);
   const bucket = kind === "photo" ? GOLD_WEALTH_PHOTO_BUCKET : GOLD_WEALTH_RECEIPT_BUCKET;
-  const path = createFilePath(userId, itemId, file);
+  const path = createGoldWealthObjectPath(userId, itemId, file.type);
   const { error } = await getSupabase().storage.from(bucket).upload(path, file, {
     contentType: file.type,
     upsert: false,

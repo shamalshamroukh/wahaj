@@ -10,9 +10,11 @@ import { useAuth } from "@/lib/auth";
 import { dict, useI18n } from "@/lib/i18n";
 import {
   calculateGoldWealthPortfolio,
+  classifyGoldWealthSaveError,
   GOLD_WEALTH_CATEGORIES,
   type GoldWealthCategory,
   type GoldWealthFormValues,
+  type GoldWealthSaveErrorKind,
 } from "@/lib/gold-wealth";
 import {
   createGoldWealthItem,
@@ -25,7 +27,7 @@ import {
 import { useGoldPricing } from "@/lib/use-gold-pricing";
 
 type Copy = { [Key in keyof typeof dict.ar.goldWealth]: string };
-type DataError = "load" | "save" | "migration" | null;
+type DataError = "load" | "migration" | GoldWealthSaveErrorKind | null;
 type Notice = "cleanup" | "rollback" | null;
 
 function formatKwd(value: number, lang: "ar" | "en") {
@@ -203,7 +205,7 @@ export default function GoldWealthPage() {
       setFormOpen(false);
     } catch (error) {
       if (activeUserIdRef.current !== ownerId || mutationIdRef.current !== mutationId) return;
-      setDataError(isMissingWealthSetup(error) ? "migration" : "save");
+      setDataError(isMissingWealthSetup(error) ? "migration" : classifyGoldWealthSaveError(error));
       if (/fully rolled back|could not be cleaned up/i.test(errorDescription(error))) {
         setNotice("rollback");
       }
@@ -297,13 +299,16 @@ export default function GoldWealthPage() {
   }, [items, search, selectedCategory, selectedKarat, lang]);
 
   const hasFilters = Boolean(search || selectedCategory || selectedKarat);
-  const dataErrorMessage = dataError === "migration"
-    ? copy.migrationRequired
-    : dataError === "load"
-      ? copy.loadError
-      : dataError === "save"
-        ? copy.saveError
-        : null;
+  const dataErrorMessages: Record<Exclude<DataError, null>, string> = {
+    load: copy.loadError,
+    migration: copy.migrationRequired,
+    save: copy.saveError,
+    storagePolicy: copy.storagePolicyError,
+    fileType: copy.fileTypeSaveError,
+    fileSize: copy.fileSizeError,
+    network: copy.connectionError,
+  };
+  const dataErrorMessage = dataError ? dataErrorMessages[dataError] : null;
 
   const profitTone = portfolio?.totalProfitLossKwd === null || portfolio?.totalProfitLossKwd === undefined
     ? "forest"
@@ -400,7 +405,7 @@ export default function GoldWealthPage() {
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <div className="flex-1">
               <p>{dataErrorMessage}</p>
-              {dataError !== "migration" && (
+              {dataError === "load" && (
                 <button type="button" onClick={() => void loadData()} className="mt-2 font-semibold underline underline-offset-4" data-testid="button-retry-gold-wealth">
                   {copy.retry}
                 </button>

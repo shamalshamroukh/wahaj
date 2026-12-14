@@ -8,7 +8,7 @@ Gold Wealth stores portfolio item details in `public.gold_wealth_items`. Item ph
 2. Open **SQL Editor** and create a new query.
 3. Paste the complete contents of [`supabase/migrations/20261214_gold_wealth.sql`](../supabase/migrations/20261214_gold_wealth.sql).
 4. Run the query.
-   If you already ran an earlier copy, rerun the updated SQL so the private-file read policies point to the Storage object row. The migration recreates these policies safely and does not change Storage's RLS ownership setting.
+   If you already ran an earlier copy, update the Storage upload and private-file read policies so they reference the Storage object row. The migration recreates these policies safely and does not change Storage's RLS ownership setting.
 5. In **Table Editor**, confirm that `gold_wealth_items` exists and row-level security is enabled.
 6. In **Storage**, confirm these buckets exist and both are private:
    - `wahaj-gold-wealth-photos` — JPEG, PNG, or WebP; up to 8 MiB per file.
