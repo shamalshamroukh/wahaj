@@ -141,7 +141,7 @@ export default function DashboardPage() {
         <section className="rounded-3xl bg-[#11241F] text-[#F7F4ED] border border-[#D9B971]/20 p-7 md:p-10">
           <Eyebrow dark>{t.dashboard.eyebrow}</Eyebrow>
           <h1 className="font-display text-3xl sm:text-4xl md:text-5xl mt-4 text-[#F7F4ED] leading-tight" data-testid="text-dashboard-welcome">
-            {t.dashboard.welcome}، <span className="text-[#D9B971]">{displayName}</span>
+            {t.dashboard.welcome}{lang === "ar" ? "، " : ", "}<span className="text-[#D9B971]">{displayName}</span>
           </h1>
           <p className="mt-3 max-w-2xl text-sm sm:text-base text-[#F7F4ED]/80 leading-relaxed">
             {t.dashboard.subtitle}
