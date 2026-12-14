@@ -291,7 +291,7 @@ export default function DashboardPage() {
           </form>
         </section>
 
-        {/* Upcoming WAHAJ pillars (placeholder cards only — no calculators or APIs yet) */}
+          {/* Gold Balance is available; remaining WAHAJ pillars are upcoming. */}
         <section>
           <div className="mb-6">
             <h2 className="font-display text-2xl sm:text-3xl text-[#11241F]">{t.dashboard.pillarsTitle}</h2>
@@ -311,13 +311,28 @@ export default function DashboardPage() {
                       <div className="h-11 w-11 rounded-xl bg-[#11241F] text-[#D9B971] flex items-center justify-center">
                         <Icon className="h-5 w-5" strokeWidth={1.6} />
                       </div>
-                      <span className="rounded-full border border-[#11241F]/15 bg-[#F7F4ED] px-3 py-1 text-xs font-medium text-[#11241F]/75">
-                        {t.dashboard.comingSoon}
-                      </span>
+                        {i === 0 ? (
+                          <span className="rounded-full border border-[#D9B971]/50 bg-[#F4EBD3] px-3 py-1 text-xs font-medium text-[#765A20]">
+                            {t.goldBalance.available}
+                          </span>
+                        ) : (
+                          <span className="rounded-full border border-[#11241F]/15 bg-[#F7F4ED] px-3 py-1 text-xs font-medium text-[#11241F]/75">
+                            {t.dashboard.comingSoon}
+                          </span>
+                        )}
                     </div>
                     <h3 className="font-display text-2xl text-[#11241F] mt-5">{item.name}</h3>
                     <p className="text-sm text-[#222222]/75 mt-2 leading-relaxed">{item.desc}</p>
                   </div>
+                  {i === 0 && (
+                    <Link
+                      href="/gold-balance"
+                      className="mt-5 inline-flex items-center justify-center rounded-full bg-[#11241F] text-[#F7F4ED] px-5 py-2.5 text-sm font-semibold hover:text-[#D9B971] transition-colors"
+                      data-testid="link-dashboard-gold-balance"
+                    >
+                      {item.cta}
+                    </Link>
+                  )}
                 </article>
               );
             })}

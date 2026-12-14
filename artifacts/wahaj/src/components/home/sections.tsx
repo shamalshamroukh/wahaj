@@ -3,6 +3,7 @@ import { ArrowUpRight, Scale, PiggyBank, Gem, Info } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { GoldPricePanel } from "@/components/pricing/gold-price-panel";
 import { Eyebrow, HeroLogo, Logo, Reveal, Sparkle, HERO_GOLD_VISUAL } from "./shared";
+import { Link } from "wouter";
 
 type AuthFn = (m: "login" | "register") => void;
 
@@ -194,9 +195,15 @@ export function Services({ onAuth }: { onAuth: AuthFn }) {
                     <div className="h-12 w-12 rounded-xl bg-[#11241F] text-[#D9B971] flex items-center justify-center ring-1 ring-[#D9B971]/25 shrink-0">
                       <Icon className="h-5 w-5" strokeWidth={1.65} />
                     </div>
-                    <span className="text-xs font-medium tracking-wide rounded-full px-3 py-1 border border-[#11241F]/15 bg-[#F7F4ED] text-[#11241F]/80">
-                      {t.services.soon}
-                    </span>
+                    {i === 0 ? (
+                      <span className="text-xs font-medium tracking-wide rounded-full px-3 py-1 border border-[#D9B971]/50 bg-[#F4EBD3] text-[#765A20]">
+                        {t.goldBalance.available}
+                      </span>
+                    ) : (
+                      <span className="text-xs font-medium tracking-wide rounded-full px-3 py-1 border border-[#11241F]/15 bg-[#F7F4ED] text-[#11241F]/80">
+                        {t.services.soon}
+                      </span>
+                    )}
                   </div>
 
                   <div className="mt-6 text-xs font-semibold tracking-wider text-[#8C6A24] uppercase">
@@ -219,14 +226,25 @@ export function Services({ onAuth }: { onAuth: AuthFn }) {
                   </ul>
 
                   <div className="mt-auto pt-7">
-                    <button
-                      onClick={() => onAuth("register")}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#11241F] text-[#F7F4ED] px-5 py-3 text-sm font-semibold hover:bg-[#1a352e] hover:text-[#D9B971] transition-colors"
-                      data-testid={`button-service-cta-${i}`}
-                    >
-                      {s.cta}
-                      <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
-                    </button>
+                    {i === 0 ? (
+                      <Link
+                        href="/gold-balance"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#11241F] text-[#F7F4ED] px-5 py-3 text-sm font-semibold hover:bg-[#1a352e] hover:text-[#D9B971] transition-colors"
+                        data-testid="link-service-gold-balance"
+                      >
+                        {s.cta}
+                        <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
+                      </Link>
+                    ) : (
+                      <button
+                        onClick={() => onAuth("register")}
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#11241F] text-[#F7F4ED] px-5 py-3 text-sm font-semibold hover:bg-[#1a352e] hover:text-[#D9B971] transition-colors"
+                        data-testid={`button-service-cta-${i}`}
+                      >
+                        {s.cta}
+                        <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
+                      </button>
+                    )}
                   </div>
                 </article>
               </Reveal>
