@@ -14,6 +14,7 @@ import ResetPasswordPage from "@/pages/reset-password";
 import DashboardPage from "@/pages/dashboard";
 import GoldBalancePage from "@/pages/gold-balance";
 import GoldGoalsPage from "@/pages/gold-goals";
+import GoldWealthPage from "@/pages/gold-wealth";
 import NotFound from "@/pages/not-found";
 import { Route, Switch, useLocation, Router as WouterRouter } from "wouter";
 
@@ -32,6 +33,7 @@ function Router() {
         <Route path="/dashboard" component={DashboardPage} />
         <Route path="/gold-balance" component={GoldBalancePage} />
         <Route path="/gold-goals" component={GoldGoalsPage} />
+        <Route path="/gold-wealth" component={GoldWealthPage} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>

@@ -195,9 +195,9 @@ export function Services({ onAuth }: { onAuth: AuthFn }) {
                     <div className="h-12 w-12 rounded-xl bg-[#11241F] text-[#D9B971] flex items-center justify-center ring-1 ring-[#D9B971]/25 shrink-0">
                       <Icon className="h-5 w-5" strokeWidth={1.65} />
                     </div>
-                    {i < 2 ? (
+                    {i < 3 ? (
                       <span className="text-xs font-medium tracking-wide rounded-full px-3 py-1 border border-[#D9B971]/50 bg-[#F4EBD3] text-[#765A20]">
-                        {i === 0 ? t.goldBalance.available : t.goldGoals.available}
+                        {i === 0 ? t.goldBalance.available : i === 1 ? t.goldGoals.available : t.goldWealth.available}
                       </span>
                     ) : (
                       <span className="text-xs font-medium tracking-wide rounded-full px-3 py-1 border border-[#11241F]/15 bg-[#F7F4ED] text-[#11241F]/80">
@@ -226,11 +226,11 @@ export function Services({ onAuth }: { onAuth: AuthFn }) {
                   </ul>
 
                   <div className="mt-auto pt-7">
-                    {i < 2 ? (
+                    {i < 3 ? (
                       <Link
-                        href={i === 0 ? "/gold-balance" : "/gold-goals"}
+                        href={i === 0 ? "/gold-balance" : i === 1 ? "/gold-goals" : "/gold-wealth"}
                         className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#11241F] text-[#F7F4ED] px-5 py-3 text-sm font-semibold hover:bg-[#1a352e] hover:text-[#D9B971] transition-colors"
-                        data-testid={i === 0 ? "link-service-gold-balance" : "link-service-gold-goals"}
+                        data-testid={i === 0 ? "link-service-gold-balance" : i === 1 ? "link-service-gold-goals" : "link-service-gold-wealth"}
                       >
                         {s.cta}
                         <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />

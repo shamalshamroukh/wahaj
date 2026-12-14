@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { GoldWealthCategory } from "./gold-wealth";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
@@ -32,6 +33,23 @@ export type GoldGoalContributionRow = {
   user_id: string;
   amount_kwd: number;
   created_at: string;
+};
+
+export type GoldWealthItemRow = {
+  id: string;
+  user_id: string;
+  name: string;
+  category: GoldWealthCategory;
+  net_weight_grams: number;
+  karat: 24 | 22 | 21 | 18;
+  purchase_price_kwd: number;
+  purchase_date: string;
+  shop_name: string | null;
+  notes: string | null;
+  photo_path: string | null;
+  receipt_path: string | null;
+  created_at: string;
+  updated_at: string;
 };
 
 export type Database = {
@@ -89,6 +107,39 @@ export type Database = {
         };
         Update: {
           amount_kwd?: number;
+        };
+        Relationships: [];
+      };
+      gold_wealth_items: {
+        Row: GoldWealthItemRow;
+        Insert: {
+          id?: string;
+          user_id?: string;
+          name: string;
+          category: GoldWealthCategory;
+          net_weight_grams: number;
+          karat: 24 | 22 | 21 | 18;
+          purchase_price_kwd: number;
+          purchase_date: string;
+          shop_name?: string | null;
+          notes?: string | null;
+          photo_path?: string | null;
+          receipt_path?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          name?: string;
+          category?: GoldWealthCategory;
+          net_weight_grams?: number;
+          karat?: 24 | 22 | 21 | 18;
+          purchase_price_kwd?: number;
+          purchase_date?: string;
+          shop_name?: string | null;
+          notes?: string | null;
+          photo_path?: string | null;
+          receipt_path?: string | null;
+          updated_at?: string;
         };
         Relationships: [];
       };
