@@ -1,22 +1,31 @@
-import { useState } from "react";
+import { useLocation } from "wouter";
 import { Navbar } from "@/components/home/navbar";
-import { AuthDialog, type AuthMode } from "@/components/home/auth-dialog";
 import { Hero, Prices, Services, Principles, CTA, Footer } from "@/components/home/sections";
+import { useAuth } from "@/lib/auth";
 
 export default function Home() {
-  const [mode, setMode] = useState<AuthMode>(null);
+  const [, setLocation] = useLocation();
+  const { user } = useAuth();
+
+  function handleAuthNavigation(mode: "login" | "register") {
+    if (user) {
+      setLocation("/dashboard");
+      return;
+    }
+    setLocation(mode === "login" ? "/login" : "/register");
+  }
+
   return (
     <div className="min-h-[100dvh] bg-[#F7F4ED]">
-      <Navbar onAuth={setMode} />
+      <Navbar onAuth={handleAuthNavigation} />
       <main>
-        <Hero onAuth={setMode} />
+        <Hero onAuth={handleAuthNavigation} />
         <Prices />
-        <Services onAuth={setMode} />
+        <Services onAuth={handleAuthNavigation} />
         <Principles />
-        <CTA onAuth={setMode} />
+        <CTA onAuth={handleAuthNavigation} />
       </main>
       <Footer />
-      <AuthDialog mode={mode} onClose={() => setMode(null)} />
     </div>
   );
 }
