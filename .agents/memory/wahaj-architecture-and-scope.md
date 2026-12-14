@@ -1,0 +1,28 @@
+---
+name: WAHAJ Architecture & MVP Scope
+description: Standing user requirements for WAHAJ stack, Supabase backend, pricing transparency, brand tokens, and strict MVP boundaries.
+---
+
+- **Incremental delivery**: Build WAHAJ step by step across focused tasks (starting with homepage + foundation), not all at once.
+  **Why:** The user explicitly requested an incremental build plan with approval gates.
+  **How to apply:** Scope each task to one milestone and wait for approval before expanding.
+
+- **Stack & Backend**: Frontend uses React, TypeScript, Vite, and Tailwind CSS (simple, maintainable, Vercel-compatible). Backend services use **Supabase** for authentication, PostgreSQL database with Row Level Security (RLS), and private Storage for gold photos and receipts.
+  **Why:** User-specified production stack and deployment target.
+  **How to apply:** Do not substitute Clerk/Replit Auth or local Postgres/App Storage when implementing auth, data, or uploads unless the user changes this rule.
+
+- **Single shared gold pricing service & transparency**: All three features (Gold Balance, Gold Goals, Gold Wealth) must consume one shared gold pricing service. Never present mock, demo, or fallback prices as live market prices — always display the price source, last update timestamp, and whether prices are live, estimated, or demo.
+  **Why:** User requirement for financial transparency and trust.
+  **How to apply:** Even on the homepage preview, label demo prices explicitly as demo data until the live pricing API is wired.
+
+- **Feature accuracy & strict MVP scope**:
+  - **Gold Balance (ميزان الذهب)**: Raw gold value, price difference, estimated resale value, and break-even calculations. Do NOT assume the entire price difference is a making charge.
+  - **Gold Goals (حصّالتي الذهبية)**: Savings calculations, contribution logging, progress tracking, and price scenario simulations.
+  - **Gold Wealth (ثروتي)**: Add, edit, delete, and view gold holdings, photos, receipts, market valuation, and estimated profit/loss.
+  - **No scope creep**: Do NOT add saved evaluations or other features outside the agreed MVP scope.
+  **Why:** User explicitly rejected saved evaluations and specified exact domain rules.
+  **How to apply:** Validate every new endpoint and UI screen against these four bullets before implementing.
+
+- **Brand Identity**: Preserve the official attached WAHAJ logo intact (`attached_assets/same_as_previous_golden_arabic_وهج_with_wahaj_1797244073177.png`). Palette: Dark forest green `#11241F`, Gold `#D9B971`, Ivory `#F7F4ED`, Charcoal `#222222`. Slogans: Arabic `قيمة تتجاوز البريق` / English `Value Beyond the Shine`. Full bilingual Arabic (RTL) and English (LTR).
+  **Why:** Official WAHAJ brand guidelines supplied by the user.
+  **How to apply:** Use these exact hex values, slogans, and logo across all screens.
