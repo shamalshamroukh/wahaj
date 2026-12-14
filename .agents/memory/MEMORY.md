@@ -1,1 +1,1 @@
-- [WAHAJ Architecture & MVP Scope](wahaj-architecture-and-scope.md) — incremental React/Vite/Tailwind + Supabase/RLS build, transparent shared gold pricing, exact brand tokens/slogans, and strict MVP scope (no saved evaluations).
+- [WAHAJ Architecture & MVP Scope](wahaj-architecture-and-scope.md) — incremental React/Vite/Tailwind + Supabase/RLS, shared pricing, Zod 4 form validation, brand tokens, and strict MVP scope.

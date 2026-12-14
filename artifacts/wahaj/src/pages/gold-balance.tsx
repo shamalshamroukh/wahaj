@@ -1,6 +1,5 @@
 import { useMemo } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch, type FieldErrors, type Resolver } from "react-hook-form";
 import { z } from "zod";
 import { Link } from "wouter";
 import { ArrowLeft, ArrowUpRight, RefreshCw, Scale, ShieldAlert } from "lucide-react";
@@ -44,8 +43,26 @@ export default function GoldBalancePage() {
       t.goldBalance.deductionError,
     ],
   );
+  const safeResolver = useMemo<Resolver<z.infer<typeof calculatorSchema>>>(
+    () => async (values) => {
+      const parsed = calculatorSchema.safeParse(values);
+      if (parsed.success) return { values: parsed.data, errors: {} };
+
+      const errors: FieldErrors<z.infer<typeof calculatorSchema>> = {};
+      const formFields = new Set(["karat", "weight", "offer", "deduction"]);
+      for (const issue of parsed.error.issues) {
+        const field = issue.path[0];
+        if (typeof field !== "string" || !formFields.has(field) || field in errors) continue;
+        Object.assign(errors, {
+          [field]: { type: issue.code, message: issue.message },
+        });
+      }
+      return { values: {}, errors };
+    },
+    [calculatorSchema],
+  );
   const form = useForm<z.infer<typeof calculatorSchema>>({
-    resolver: zodResolver(calculatorSchema),
+    resolver: safeResolver,
     mode: "onChange",
     defaultValues: { karat: "24", weight: "", offer: "", deduction: "2" },
   });

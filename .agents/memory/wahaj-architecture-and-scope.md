@@ -15,6 +15,10 @@ description: Standing user requirements for WAHAJ stack, Supabase backend, prici
   **Why:** User requirement for financial transparency and trust.
   **How to apply:** Even on the homepage preview, label demo prices explicitly as demo data until the live pricing API is wired.
 
+- **React Hook Form with Zod 4**: The installed `@hookform/resolvers` v3 treats Zod 4 validation failures as unexpected errors. Use `safeParse` in a custom React Hook Form resolver and map `issues` to field errors instead of using the v3 `zodResolver`.
+  **Why:** Karat selection with empty fields produced an unhandled Zod error overlay.
+  **How to apply:** Keep validation failures as inline field state for WAHAJ forms until the resolver dependency is upgraded and verified against Zod 4.
+
 - **Indicative-price wording**: Label raw spot values `السعر المرجعي للذهب الخام` in Arabic and `Indicative Gold Spot Price` in English; never call them official Kuwaiti retail prices.
   **Why:** The displayed calculation is an estimated raw market value and excludes retail-specific costs.
   **How to apply:** Keep this wording and the retail-price disclaimer on every WAHAJ surface that displays spot-derived prices.
