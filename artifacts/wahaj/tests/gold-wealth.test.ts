@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import {
   calculateGoldWealthPortfolio,
   calculateGoldWealthValuation,
@@ -42,6 +43,18 @@ const prices = [
   { karat: 21 as const, purity: "875", priceKwdPerGram: 30 },
   { karat: 18 as const, purity: "750", priceKwdPerGram: 25 },
 ];
+
+test("migration scopes private attachment reads to the current storage object", () => {
+  const migration = readFileSync(
+    new URL("../supabase/migrations/20261214_gold_wealth.sql", import.meta.url),
+    "utf8",
+  );
+
+  assert.doesNotMatch(migration, /alter table storage\.objects enable row level security/i);
+  assert.match(migration, /item\.id::text = \(storage\.foldername\(objects\.name\)\)\[2\]/);
+  assert.match(migration, /item\.photo_path = objects\.name/);
+  assert.match(migration, /item\.receipt_path = objects\.name/);
+});
 
 test("validates required portfolio fields and safely rejects invalid amounts", () => {
   const schema = createGoldWealthFormSchema(formMessages);
@@ -121,7 +134,7 @@ test("aggregates portfolio totals and supports an empty portfolio without invent
   assert.equal(summary.totalCurrentValueKwd, 510);
   assert.equal(summary.totalPurchaseCostKwd, 400);
   assert.equal(summary.totalProfitLossKwd, 110);
-  assert.equal(summary.totalReturnPercent, 27.5);
+  assert.ok(Math.abs((summary.totalReturnPercent ?? 0) - 27.5) < Number.EPSILON * 128);
   assert.equal(summary.totalWeightGrams, 15);
   assert.equal(summary.itemCount, 2);
   assert.equal(empty.totalCurrentValueKwd, 0);

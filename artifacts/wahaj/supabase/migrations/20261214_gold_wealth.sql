@@ -73,8 +73,6 @@ grant select, insert, update, delete
 revoke all on function public.set_gold_wealth_item_updated_at() from public, anon;
 grant execute on function public.set_gold_wealth_item_updated_at() to authenticated;
 
-alter table storage.objects enable row level security;
-
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values
   (
@@ -109,8 +107,8 @@ create policy gold_wealth_photos_owner_read
       select 1
       from public.gold_wealth_items as item
       where item.user_id = (select auth.uid())
-        and item.id::text = (storage.foldername(name))[2]
-        and item.photo_path = name
+        and item.id::text = (storage.foldername(objects.name))[2]
+        and item.photo_path = objects.name
     )
   );
 
@@ -152,8 +150,8 @@ create policy gold_wealth_receipts_owner_read
       select 1
       from public.gold_wealth_items as item
       where item.user_id = (select auth.uid())
-        and item.id::text = (storage.foldername(name))[2]
-        and item.receipt_path = name
+        and item.id::text = (storage.foldername(objects.name))[2]
+        and item.receipt_path = objects.name
     )
   );
 
