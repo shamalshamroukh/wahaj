@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
-import { isSupabaseConfigured, supabase, type UserProfile } from "./supabase";
+import { getSupabase, isSupabaseConfigured, type UserProfile } from "./supabase";
 
 interface SignUpParams {
   email: string;
@@ -50,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfileLoading(true);
     setProfileError(null);
     try {
-      const { data, error } = await supabase
+      const { data, error } = await getSupabase()
         .from("profiles")
         .select("id, email, full_name, preferred_language, created_at, updated_at")
         .eq("id", authUser.id)
@@ -73,17 +73,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           ? authUser.user_metadata.full_name.trim()
           : null;
 
-      const { data: inserted, error: insertError } = await supabase
+      const { data: inserted, error: insertError } = await getSupabase()
         .from("profiles")
-        .upsert(
-          {
-            id: authUser.id,
-            email: authUser.email ?? "",
-            full_name: metaName,
-            preferred_language: metaLang,
-          },
-          { onConflict: "id" },
-        )
+        .insert({
+          id: authUser.id,
+          email: authUser.email ?? "",
+          full_name: metaName,
+          preferred_language: metaLang,
+        })
         .select("id, email, full_name, preferred_language, created_at, updated_at")
         .single();
 
@@ -106,7 +103,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     let active = true;
 
-    supabase.auth.getSession().then(({ data }) => {
+    const client = getSupabase();
+    client.auth.getSession().then(({ data }) => {
       if (!active) return;
       const nextSession = data.session ?? null;
       setSession(nextSession);
@@ -119,7 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, nextSession) => {
+    } = client.auth.onAuthStateChange((event, nextSession) => {
       if (!active) return;
       if (event === "PASSWORD_RECOVERY") {
         setIsRecoverySession(true);
@@ -147,7 +145,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!isSupabaseConfigured) {
       return { error: "Supabase environment variables are not configured." };
     }
-    const { error } = await supabase.auth.signInWithPassword({
+    const { error } = await getSupabase().auth.signInWithPassword({
       email: email.trim(),
       password,
     });
@@ -162,7 +160,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!isSupabaseConfigured) {
       return { error: "Supabase environment variables are not configured.", needsEmailVerification: false };
     }
-    const { data, error } = await supabase.auth.signUp({
+    const { data, error } = await getSupabase().auth.signUp({
       email: email.trim(),
       password,
       options: {
@@ -182,7 +180,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     if (!isSupabaseConfigured) return;
-    await supabase.auth.signOut();
+    await getSupabase().auth.signOut();
     setProfile(null);
     setProfileError(null);
   }, []);
@@ -191,7 +189,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!isSupabaseConfigured) {
       return { error: "Supabase environment variables are not configured." };
     }
-    const { error } = await supabase.auth.resend({
+    const { error } = await getSupabase().auth.resend({
       type: "signup",
       email: email.trim(),
       options: {
@@ -205,7 +203,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!isSupabaseConfigured) {
       return { error: "Supabase environment variables are not configured." };
     }
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    const { error } = await getSupabase().auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${getAppOrigin()}/reset-password`,
     });
     return { error: error ? error.message : null };
@@ -215,7 +213,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!isSupabaseConfigured) {
       return { error: "Supabase environment variables are not configured." };
     }
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    const { error } = await getSupabase().auth.updateUser({ password: newPassword });
     if (!error) {
       setIsRecoverySession(false);
     }
@@ -227,17 +225,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!isSupabaseConfigured || !user) {
         return { error: "Not authenticated." };
       }
-      const { data, error } = await supabase
+      const { data, error } = await getSupabase()
         .from("profiles")
-        .upsert(
-          {
-            id: user.id,
-            email: user.email ?? "",
-            full_name: updates.full_name.trim() || null,
-            preferred_language: updates.preferred_language,
-          },
-          { onConflict: "id" },
-        )
+        .update({
+          full_name: updates.full_name.trim() || null,
+          preferred_language: updates.preferred_language,
+        })
+        .eq("id", user.id)
         .select("id, email, full_name, preferred_language, created_at, updated_at")
         .single();
 

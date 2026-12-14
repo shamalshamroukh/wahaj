@@ -67,7 +67,10 @@ alter table public.profiles enable row level security;
 
 -- 5. Configure explicit least-privilege table grants
 revoke all on table public.profiles from anon, authenticated;
-grant select, insert, update on table public.profiles to authenticated;
+grant usage on schema public to authenticated;
+grant select on table public.profiles to authenticated;
+grant insert (id, email, full_name, preferred_language) on table public.profiles to authenticated;
+grant update (full_name, preferred_language) on table public.profiles to authenticated;
 
 -- 6. Configure strict per-user RLS policies
 drop policy if exists "Users can view their own profile" on public.profiles;
@@ -82,7 +85,10 @@ create policy "Users can insert their own profile"
   on public.profiles
   for insert
   to authenticated
-  with check ((select auth.uid()) = id);
+  with check (
+    (select auth.uid()) = id
+    and email = (select auth.jwt() ->> 'email')
+  );
 
 drop policy if exists "Users can update their own profile" on public.profiles;
 create policy "Users can update their own profile"
