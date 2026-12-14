@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "WAHAJ | وهج"
+description = "Bilingual (Arabic RTL / English LTR) personal gold FinTech and wealth management platform tailored for Kuwait, starting with the brand foundation and homepage."
+version = "1.0.0"
+id = "artifacts/wahaj"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18654
+
+[services.development]
+run = "pnpm --filter @workspace/wahaj run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/wahaj", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/wahaj/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18654"
+BASE_PATH = "/"
