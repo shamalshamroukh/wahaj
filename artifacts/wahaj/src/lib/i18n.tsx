@@ -29,9 +29,9 @@ export const dict = {
       title: "من التقييم إلى الادخار إلى الامتلاك",
       soon: "قريبًا",
       items: [
-        { name: "ميزان الذهب", en: "Gold Balance", desc: "قيّم القيمة الخام للذهب، وفرق السعر، وقيمة إعادة البيع المتوقعة، ونقطة التعادل قبل أن تشتري أو تبيع.", points: ["القيمة الخام مقابل سعر المحل", "قيمة إعادة البيع المتوقعة", "نقطة التعادل"] },
-        { name: "حصّالتي الذهبية", en: "Gold Goals", desc: "ابنِ خطة ادخار شهرية مخصصة بناءً على دخلك والتزاماتك، تابع مساهماتك، وجرّب سيناريوهات الأسعار.", points: ["خطة شهرية حسب الدخل", "تتبع المساهمات", "محاكاة سيناريوهات السعر"] },
-        { name: "ثروتي", en: "Gold Wealth", desc: "وثّق قطعك الذهبية بالصور والفواتير، وراقب قيمتها السوقية الحالية والربح أو الخسارة التقديرية.", points: ["توثيق بالصور والفواتير", "القيمة السوقية الحالية", "الربح والخسارة التقديرية"] },
+        { name: "ميزان الذهب", en: "Gold Balance", desc: "قيّم القيمة الخام للذهب، وفرق السعر، وقيمة إعادة البيع المتوقعة، ونقطة التعادل قبل أن تشتري أو تبيع.", points: ["القيمة الخام مقابل سعر المحل", "قيمة إعادة البيع المتوقعة", "نقطة التعادل"], cta: "استكشف ميزان الذهب" },
+        { name: "حصّالتي الذهبية", en: "Gold Goals", desc: "ابنِ خطة ادخار شهرية مخصصة بناءً على دخلك والتزاماتك، تابع مساهماتك، وجرّب سيناريوهات الأسعار.", points: ["خطة شهرية حسب الدخل", "تتبع المساهمات", "محاكاة سيناريوهات السعر"], cta: "استكشف حصّالتي الذهبية" },
+        { name: "ثروتي", en: "Gold Wealth", desc: "وثّق قطعك الذهبية بالصور والفواتير، وراقب قيمتها السوقية الحالية والربح أو الخسارة التقديرية.", points: ["توثيق بالصور والفواتير", "القيمة السوقية الحالية", "الربح والخسارة التقديرية"], cta: "استكشف ثروتي" },
       ],
     },
     principles: {
@@ -75,9 +75,9 @@ export const dict = {
       title: "From evaluation, to saving, to owning",
       soon: "Coming soon",
       items: [
-        { name: "Gold Balance", en: "ميزان الذهب", desc: "Evaluate raw gold value, the price difference, estimated resale value, and your break-even point before buying or selling.", points: ["Raw value vs. shop price", "Estimated resale value", "Break-even point"] },
-        { name: "Gold Goals", en: "حصّالتي الذهبية", desc: "Build a personal monthly gold savings plan based on your income and obligations, track contributions, and simulate price scenarios.", points: ["Income-aware monthly plan", "Contribution tracking", "Price scenario simulation"] },
-        { name: "Gold Wealth", en: "ثروتي", desc: "Document the gold you own with photos and receipts, and monitor its current market value and estimated profit or loss.", points: ["Photos and receipts", "Current market value", "Estimated profit / loss"] },
+        { name: "Gold Balance", en: "ميزان الذهب", desc: "Evaluate raw gold value, the price difference, estimated resale value, and your break-even point before buying or selling.", points: ["Raw value vs. shop price", "Estimated resale value", "Break-even point"], cta: "Explore Gold Balance" },
+        { name: "Gold Goals", en: "حصّالتي الذهبية", desc: "Build a personal monthly gold savings plan based on your income and obligations, track contributions, and simulate price scenarios.", points: ["Income-aware monthly plan", "Contribution tracking", "Price scenario simulation"], cta: "Explore Gold Goals" },
+        { name: "Gold Wealth", en: "ثروتي", desc: "Document the gold you own with photos and receipts, and monitor its current market value and estimated profit or loss.", points: ["Photos and receipts", "Current market value", "Estimated profit / loss"], cta: "Explore Gold Wealth" },
       ],
     },
     principles: {
@@ -104,6 +104,8 @@ const Ctx = createContext<{ lang: Lang; t: Dict; setLang: (l: Lang) => void; tog
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(() => {
     if (typeof window === "undefined") return "ar";
+    const param = new URLSearchParams(window.location.search).get("lang");
+    if (param === "en" || param === "ar") return param;
     return (localStorage.getItem("wahaj-lang") as Lang) || "ar";
   });
   useEffect(() => {

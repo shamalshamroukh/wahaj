@@ -11,7 +11,7 @@ export default function Home() {
       <main>
         <Hero onAuth={setMode} />
         <Prices />
-        <Services />
+        <Services onAuth={setMode} />
         <Principles />
         <CTA onAuth={setMode} />
       </main>

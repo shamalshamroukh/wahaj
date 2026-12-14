@@ -29,7 +29,7 @@ export function HeroLogo() {
 
   return (
     <div
-      className="relative inline-block w-[155px] sm:w-[180px] md:w-[205px] select-none"
+      className="relative inline-block w-[210px] sm:w-[255px] md:w-[300px] lg:w-[310px] select-none"
       data-testid="hero-logo-animated"
     >
       <img
@@ -47,7 +47,7 @@ export function HeroLogo() {
       </div>
       {/* Subtle twinkling glow aligned to the existing logo sparkle */}
       <span
-        className="hero-sparkle-twinkle pointer-events-none absolute block h-6 w-6 mix-blend-screen"
+        className="hero-sparkle-twinkle pointer-events-none absolute block h-8 w-8 mix-blend-screen"
         style={{ left: "85.31%", top: "19.60%" }}
         aria-hidden
       >
