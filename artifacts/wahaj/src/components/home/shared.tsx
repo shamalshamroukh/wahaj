@@ -1,13 +1,17 @@
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 
-export const LOGO = import.meta.env.BASE_URL + "images/wahaj-logo.png";
+export const LOGO = import.meta.env.BASE_URL + "images/wahaj-logo-transparent.png";
+export const HERO_GOLD_VISUAL = import.meta.env.BASE_URL + "images/hero-gold-bars.png";
 
-export function Logo({ className = "h-10" }: { className?: string }) {
+export function Logo({ className = "h-12" }: { className?: string }) {
   return (
-    <span className="inline-flex items-center rounded-lg bg-[#012112] ring-1 ring-[#D9B971]/15 overflow-hidden">
-      <img src={LOGO} alt="WAHAJ وهج" className={`${className} w-auto object-contain`} data-testid="img-logo" />
-    </span>
+    <img
+      src={LOGO}
+      alt="WAHAJ وهج"
+      className={`${className} w-auto object-contain select-none`}
+      data-testid="img-logo"
+    />
   );
 }
 
@@ -27,7 +31,7 @@ export function Reveal({ children, delay = 0, className }: { children: ReactNode
 
 export function Eyebrow({ children, dark }: { children: ReactNode; dark?: boolean }) {
   return (
-    <div className={`flex items-center gap-3 text-xs tracking-[0.2em] uppercase ${dark ? "text-[#D9B971]" : "text-[#11241F]/60"}`}>
+    <div className={`flex items-center gap-3 text-sm font-medium tracking-[0.14em] uppercase ${dark ? "text-[#D9B971]" : "text-[#11241F]/80"}`}>
       <span className="h-px w-8 bg-[#D9B971]" />
       {children}
     </div>

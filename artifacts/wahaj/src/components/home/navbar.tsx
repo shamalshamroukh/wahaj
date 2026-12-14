@@ -19,18 +19,18 @@ export function Navbar({ onAuth }: { onAuth: (m: "login" | "register") => void }
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${scrolled ? "bg-[#11241F]/90 backdrop-blur-md border-b border-[#D9B971]/10" : "bg-transparent"}`}>
       <nav className="mx-auto max-w-7xl flex items-center justify-between px-5 md:px-10 h-20">
-        <a href="#top" data-testid="link-home"><Logo className="h-11" /></a>
-        <div className="hidden md:flex items-center gap-9 text-sm text-[#F7F4ED]/75">
+        <a href="#top" className="inline-flex items-center" data-testid="link-home"><Logo className="h-12 md:h-13" /></a>
+        <div className="hidden md:flex items-center gap-9 text-sm font-medium text-[#F7F4ED]/88">
           {links.map(([h, l]) => (
             <a key={h} href={h} className="hover:text-[#D9B971] transition-colors" data-testid={`link-nav-${h.slice(1)}`}>{l}</a>
           ))}
         </div>
         <div className="hidden md:flex items-center gap-3">
-          <button onClick={toggle} className="flex items-center gap-2 text-sm text-[#F7F4ED]/80 hover:text-[#D9B971] px-3 py-2 transition-colors" data-testid="button-lang">
-            <Languages className="h-4 w-4" strokeWidth={1.5} />{t.nav.switchTo}
+          <button onClick={toggle} className="flex items-center gap-2 text-sm font-medium text-[#F7F4ED]/90 hover:text-[#D9B971] px-3 py-2 transition-colors" data-testid="button-lang">
+            <Languages className="h-4 w-4" strokeWidth={1.75} />{t.nav.switchTo}
           </button>
-          <button onClick={() => onAuth("login")} className="text-sm text-[#F7F4ED] px-4 py-2 rounded-full border border-[#F7F4ED]/20 hover:border-[#D9B971]/60 transition-colors" data-testid="button-login">{t.nav.login}</button>
-          <button onClick={() => onAuth("register")} className="text-sm text-[#11241F] bg-[#D9B971] px-5 py-2 rounded-full hover:bg-[#e6ca88] transition-colors" data-testid="button-register">{t.nav.register}</button>
+          <button onClick={() => onAuth("login")} className="text-sm font-medium text-[#F7F4ED] px-4 py-2 rounded-full border border-[#F7F4ED]/30 hover:border-[#D9B971] transition-colors" data-testid="button-login">{t.nav.login}</button>
+          <button onClick={() => onAuth("register")} className="text-sm font-semibold text-[#11241F] bg-[#D9B971] px-5 py-2 rounded-full hover:bg-[#e6ca88] transition-colors" data-testid="button-register">{t.nav.register}</button>
         </div>
         <button className="md:hidden text-[#F7F4ED] p-2" onClick={() => setOpen(true)} aria-label={t.nav.menu} data-testid="button-menu"><Menu className="h-6 w-6" /></button>
       </nav>

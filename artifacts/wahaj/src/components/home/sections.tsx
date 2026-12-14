@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, Scale, PiggyBank, Gem, Info, FlaskConical, TrendingUp, TrendingDown } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { DEMO_PRICES } from "@/lib/demo-prices";
-import { Eyebrow, Logo, Reveal, Sparkle, LOGO } from "./shared";
+import { Eyebrow, Logo, Reveal, Sparkle, HERO_GOLD_VISUAL } from "./shared";
 
 type AuthFn = (m: "login" | "register") => void;
 
@@ -12,44 +12,137 @@ export function Hero({ onAuth }: { onAuth: AuthFn }) {
     <section id="top" className="relative min-h-[100dvh] bg-[#11241F] text-[#F7F4ED] overflow-hidden flex items-center">
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute -top-40 end-[-10%] h-[600px] w-[600px] rounded-full bg-[radial-gradient(circle,rgba(217,185,113,0.16),transparent_65%)]" />
-        <div className="absolute bottom-0 start-[-15%] h-[500px] w-[500px] rounded-full bg-[radial-gradient(circle,rgba(1,33,18,0.9),transparent_70%)]" />
-        <div className="absolute inset-0 opacity-[0.06] bg-[linear-gradient(to_right,#D9B971_1px,transparent_1px)] bg-[size:120px_100%]" />
+        <div className="absolute bottom-0 start-[-15%] h-[500px] w-[500px] rounded-full bg-[radial-gradient(circle,rgba(1,33,18,0.85),transparent_70%)]" />
+        <div className="absolute inset-0 opacity-[0.05] bg-[linear-gradient(to_right,#D9B971_1px,transparent_1px)] bg-[size:120px_100%]" />
       </div>
-      <div key={lang} className="relative mx-auto max-w-7xl w-full px-5 md:px-10 pt-32 pb-20 grid md:grid-cols-12 gap-14 items-center">
-        <div className="md:col-span-7">
+
+      <div key={lang} className="relative mx-auto max-w-7xl w-full px-5 md:px-10 pt-28 pb-20 grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+        <div className="lg:col-span-7 min-w-0">
           <motion.div initial={{ opacity: 1, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
             <Eyebrow dark>{t.hero.eyebrow}</Eyebrow>
           </motion.div>
-          <motion.h1 initial={{ opacity: 1, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className={`font-display mt-8 text-[#F7F4ED] ${lang === "ar" ? "text-5xl md:text-7xl leading-[1.25]" : "text-6xl md:text-8xl leading-[0.95] tracking-tight"}`} data-testid="text-slogan">
-            {lang === "en" ? <>Value Beyond<br /><em className="text-[#D9B971]">the Shine</em></> : <>قيمة تتجاوز<br /><span className="text-[#D9B971] font-medium">البريق</span></>}
+
+          <motion.h1
+            initial={{ opacity: 1, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className={`font-display mt-7 text-[#F7F4ED] ${
+              lang === "ar"
+                ? "text-[2.15rem] sm:text-5xl md:text-[3.1rem] lg:text-[3.35rem] xl:text-[3.95rem] leading-[1.2] lg:whitespace-nowrap"
+                : "text-5xl sm:text-6xl lg:text-[4.2rem] xl:text-[4.75rem] leading-[1.02] tracking-tight"
+            }`}
+            data-testid="text-slogan"
+          >
+            {lang === "en" ? (
+              <>
+                Value Beyond <em className="text-[#D9B971] not-italic font-semibold">the Shine</em>
+              </>
+            ) : (
+              <>
+                قيمة تتجاوز <span className="text-[#D9B971]">البريق</span>
+              </>
+            )}
           </motion.h1>
-          <motion.p initial={{ opacity: 1, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.08 }} className="mt-8 max-w-xl text-base md:text-lg leading-relaxed text-[#F7F4ED]/80">
+
+          <motion.p
+            initial={{ opacity: 1, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.08 }}
+            className="mt-7 max-w-xl text-base md:text-[1.125rem] leading-[1.85] text-[#F7F4ED]/85"
+          >
             {t.hero.body}
           </motion.p>
-          <motion.div initial={{ opacity: 1, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12, duration: 0.45 }} className="mt-10 flex flex-wrap gap-4">
-            <button onClick={() => onAuth("register")} className="group flex items-center gap-2 rounded-full bg-[#D9B971] text-[#11241F] px-7 py-3.5 text-sm font-medium hover:bg-[#e6ca88] transition-colors" data-testid="button-hero-start">
-              {t.hero.primary}<ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 rtl:-scale-x-100" />
+
+          <motion.div
+            initial={{ opacity: 1, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.12, duration: 0.45 }}
+            className="mt-10 flex flex-wrap gap-4"
+          >
+            <button
+              onClick={() => onAuth("register")}
+              className="group flex items-center gap-2 rounded-full bg-[#D9B971] text-[#11241F] px-7 py-3.5 text-sm md:text-base font-semibold hover:bg-[#e6ca88] transition-colors"
+              data-testid="button-hero-start"
+            >
+              {t.hero.primary}
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 rtl:-scale-x-100" />
             </button>
-            <a href="#services" className="rounded-full border border-[#F7F4ED]/25 px-7 py-3.5 text-sm hover:border-[#D9B971]/60 transition-colors" data-testid="link-hero-services">{t.hero.secondary}</a>
+            <a
+              href="#services"
+              className="rounded-full border border-[#F7F4ED]/30 px-7 py-3.5 text-sm md:text-base font-medium text-[#F7F4ED] hover:border-[#D9B971] hover:text-[#D9B971] transition-colors"
+              data-testid="link-hero-services"
+            >
+              {t.hero.secondary}
+            </a>
           </motion.div>
-          <motion.dl initial={{ opacity: 1, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.16, duration: 0.45 }} className="mt-16 grid grid-cols-3 max-w-lg border-t border-[#F7F4ED]/15 pt-6">
+
+          <motion.dl
+            initial={{ opacity: 1, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.16, duration: 0.45 }}
+            className="mt-14 grid grid-cols-3 gap-4 max-w-lg border-t border-[#D9B971]/20 pt-6"
+          >
             {t.hero.stats.map(([n, l]) => (
               <div key={l}>
-                <dt className="font-display text-3xl text-[#D9B971]">{n}</dt>
-                <dd className="text-xs text-[#F7F4ED]/65 mt-1">{l}</dd>
+                <dt className="font-display text-3xl md:text-4xl text-[#D9B971]">{n}</dt>
+                <dd className="text-xs sm:text-sm text-[#F7F4ED]/80 mt-1.5 leading-snug">{l}</dd>
               </div>
             ))}
           </motion.dl>
         </div>
-        <motion.div className="md:col-span-5 relative" initial={{ opacity: 1, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
-          <div className="relative aspect-[4/5] rounded-[2rem] bg-[#012112] border border-[#D9B971]/20 overflow-hidden shimmer flex items-center justify-center">
-            <div className="absolute inset-5 rounded-[1.5rem] border border-[#D9B971]/10" />
-            <img src={LOGO} alt="WAHAJ" className="w-[82%] object-contain" />
-            <Sparkle className="absolute top-10 start-10 h-3 w-3 text-[#D9B971] twinkle" />
-            <Sparkle className="absolute bottom-14 end-12 h-4 w-4 text-[#D9B971] twinkle [animation-delay:1.6s]" />
-            <div className="absolute bottom-6 inset-x-6 flex justify-between text-[10px] tracking-[0.3em] uppercase text-[#D9B971]/60">
-              <span>KWD</span><span>24 · 22 · 21 · 18</span>
+
+        <motion.div
+          className="lg:col-span-5 relative"
+          initial={{ opacity: 1, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <div className="relative aspect-[4/5] max-w-md mx-auto lg:max-w-none rounded-[2rem] bg-[#0B1915] border border-[#D9B971]/25 overflow-hidden shadow-[0_32px_70px_-24px_rgba(0,0,0,0.65)]">
+            <img
+              src={HERO_GOLD_VISUAL}
+              alt={lang === "ar" ? "سبائك ذهب خالص عيار ٢٤" : "Fine 24K gold bullion bars"}
+              className="h-full w-full object-cover object-center scale-[1.03]"
+              data-testid="img-hero-gold"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#11241F] via-[#11241F]/20 to-[#11241F]/55 pointer-events-none" />
+            <div className="absolute inset-4 rounded-[1.5rem] border border-[#D9B971]/15 pointer-events-none" />
+
+            {/* Top subtle bullion purity & market marker */}
+            <div className="absolute top-7 inset-x-7 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#11241F]/80 backdrop-blur-md border border-[#D9B971]/30 px-3.5 py-1.5 text-xs font-medium tracking-wider text-[#D9B971]">
+                <Sparkle className="h-2.5 w-2.5" />
+                {lang === "ar" ? "ذهب خالص 999.9 · 24K" : "FINE GOLD 999.9 · 24K"}
+              </span>
+              <span className="rounded-full bg-[#11241F]/75 backdrop-blur-md border border-[#F7F4ED]/15 px-3 py-1.5 text-xs font-medium text-[#F7F4ED]/85" dir="ltr">
+                KWD / g
+              </span>
+            </div>
+
+            {/* Bottom subtle financial telemetry overlay */}
+            <div className="absolute bottom-7 inset-x-7 rounded-2xl bg-[#11241F]/82 backdrop-blur-md border border-[#D9B971]/25 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-medium text-[#D9B971]">
+                    {lang === "ar" ? "مؤشر الشفافية المالية للذهب" : "Gold Value Transparency"}
+                  </div>
+                  <div className="text-xs text-[#F7F4ED]/75 mt-0.5">
+                    {lang === "ar" ? "تقييم • ادخار • ثروة بالدينار الكويتي" : "Evaluate • Save • Track in KWD"}
+                  </div>
+                </div>
+                <svg viewBox="0 0 88 28" className="h-7 w-22 shrink-0 text-[#D9B971]" fill="none" aria-hidden>
+                  <path
+                    d="M2 22 C14 21, 18 15, 28 16 C38 17, 44 10, 56 11 C68 12, 74 6, 86 4"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="86" cy="4" r="2.5" fill="currentColor" />
+                </svg>
+              </div>
+              <div className="mt-3 pt-2.5 border-t border-[#F7F4ED]/10 flex items-center justify-between text-xs text-[#F7F4ED]/75" dir="ltr">
+                <span className="tracking-[0.2em] uppercase text-[#D9B971]/90">24K · 22K · 21K · 18K</span>
+                <span>KUWAIT</span>
+              </div>
             </div>
           </div>
         </motion.div>
@@ -59,46 +152,98 @@ export function Hero({ onAuth }: { onAuth: AuthFn }) {
 }
 
 export function Prices() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
     <section id="prices" className="bg-[#F7F4ED] py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-5 md:px-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
           <Reveal>
             <Eyebrow>{t.prices.eyebrow}</Eyebrow>
-            <h2 className="font-display text-4xl md:text-6xl text-[#11241F] mt-5">{t.prices.title}</h2>
+            <h2 className="font-display text-4xl md:text-5xl lg:text-6xl text-[#11241F] mt-4 leading-tight">{t.prices.title}</h2>
           </Reveal>
-          <Reveal delay={0.1} className="flex flex-col items-start md:items-end gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#B8964A] bg-[#D9B971]/20 text-[#11241F] px-4 py-1.5 text-xs font-semibold tracking-wider uppercase" data-testid="badge-demo-data">
-              <FlaskConical className="h-3.5 w-3.5" />{t.prices.badge}
+          <Reveal delay={0.1} className="flex flex-col items-start md:items-end gap-2.5">
+            <span
+              className="inline-flex items-center gap-2 rounded-full border border-[#B8964A] bg-[#D9B971]/25 text-[#11241F] px-4 py-1.5 text-xs sm:text-sm font-semibold tracking-wide"
+              data-testid="badge-demo-data"
+            >
+              <FlaskConical className="h-4 w-4 text-[#8C6A24]" />
+              {t.prices.badge}
             </span>
-            <span className="text-xs text-[#222]/60" data-testid="text-price-source">{t.prices.source}</span>
+            <span className="text-sm text-[#222222]/80 font-medium" data-testid="text-price-source">
+              {t.prices.source}
+            </span>
           </Reveal>
         </div>
-        <div className="mt-14 grid grid-cols-2 lg:grid-cols-4 border-t border-s border-[#11241F]/12">
+
+        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {DEMO_PRICES.map((p, i) => (
-            <Reveal key={p.karat} delay={i * 0.08} className="border-b border-e border-[#11241F]/12">
-              <div className="group relative p-6 md:p-8 h-full hover:bg-[#11241F] transition-colors duration-500" data-testid={`card-price-${p.karat}`}>
-                <div className="absolute top-4 end-4 text-[9px] tracking-widest uppercase text-[#B8964A] border border-[#B8964A]/40 rounded px-1.5 py-0.5">{t.prices.badge}</div>
-                <div className="font-display text-5xl md:text-6xl text-[#11241F] group-hover:text-[#D9B971] transition-colors">{p.karat}<span className="text-lg ms-1">K</span></div>
-                <div className="text-xs text-[#222]/50 group-hover:text-[#F7F4ED]/50 mt-1">{t.prices.purity} {p.purity}</div>
-                <div className="mt-10 flex items-baseline gap-2">
-                  <span className="text-2xl md:text-3xl font-medium tabular-nums text-[#222] group-hover:text-[#F7F4ED] transition-colors" dir="ltr" data-testid={`text-price-${p.karat}`}>{p.price.toFixed(3)}</span>
-                  <span className="text-sm text-[#222]/60 group-hover:text-[#D9B971]">{t.prices.currency}</span>
-                </div>
-                <div className="flex items-center justify-between mt-2 text-xs">
-                  <span className="text-[#222]/50 group-hover:text-[#F7F4ED]/50">{t.prices.perGram}</span>
-                  <span className={`flex items-center gap-1 tabular-nums ${p.change >= 0 ? "text-[#2f6b52] group-hover:text-[#8fc7ac]" : "text-[#9a4a3c] group-hover:text-[#e0a094]"}`} dir="ltr">
-                    {p.change >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}{p.change > 0 ? "+" : ""}{p.change}%
+            <Reveal key={p.karat} delay={i * 0.06}>
+              <article
+                className="group relative h-full rounded-2xl bg-[#FCFBF7] border border-[#11241F]/12 border-t-2 border-t-[#D9B971] p-6 md:p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:bg-[#11241F] hover:border-[#D9B971]/60 hover:shadow-[0_20px_45px_-20px_rgba(17,36,31,0.45)]"
+                data-testid={`card-price-${p.karat}`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="inline-flex items-baseline gap-1.5">
+                      <span className="font-display text-4xl md:text-5xl font-bold text-[#11241F] group-hover:text-[#D9B971] transition-colors">
+                        {p.karat}
+                      </span>
+                      <span className="text-base font-semibold text-[#8C6A24] group-hover:text-[#D9B971]/90 transition-colors">
+                        {lang === "ar" ? `${t.prices.karat}` : "K"}
+                      </span>
+                    </div>
+                    <div className="text-sm text-[#222222]/75 group-hover:text-[#F7F4ED]/80 mt-1.5 font-medium">
+                      {t.prices.purity} <span dir="ltr" className="tabular-nums">{p.purity}</span>
+                    </div>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-[#B8964A]/60 bg-[#D9B971]/15 group-hover:bg-[#D9B971]/20 group-hover:border-[#D9B971]/50 text-[#6F5219] group-hover:text-[#D9B971] px-2.5 py-1 text-xs font-semibold">
+                    {t.prices.badge}
                   </span>
                 </div>
-              </div>
+
+                <div className="mt-8 pt-6 border-t border-[#11241F]/10 group-hover:border-[#D9B971]/20 transition-colors">
+                  <div className="flex items-baseline gap-2.5">
+                    <span
+                      className="text-3xl md:text-[2.15rem] font-bold tracking-tight tabular-nums text-[#11241F] group-hover:text-[#F7F4ED] transition-colors"
+                      dir="ltr"
+                      data-testid={`text-price-${p.karat}`}
+                    >
+                      {p.price.toFixed(3)}
+                    </span>
+                    <span className="text-base font-semibold text-[#8C6A24] group-hover:text-[#D9B971] transition-colors">
+                      {t.prices.currency}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between mt-3 text-sm">
+                    <span className="text-[#222222]/75 group-hover:text-[#F7F4ED]/75 font-medium">
+                      {t.prices.perGram}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 font-semibold tabular-nums ${
+                        p.change >= 0
+                          ? "text-[#1F5E45] group-hover:text-[#8FD1B3]"
+                          : "text-[#9A3D31] group-hover:text-[#F0A69B]"
+                      }`}
+                      dir="ltr"
+                    >
+                      {p.change >= 0 ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
+                      {p.change > 0 ? "+" : ""}
+                      {p.change}%
+                    </span>
+                  </div>
+                </div>
+              </article>
             </Reveal>
           ))}
         </div>
-        <Reveal delay={0.2}>
-          <div className="mt-8 flex gap-3 rounded-xl bg-[#11241F]/[0.04] border border-[#11241F]/10 p-5 text-sm text-[#222]/75 leading-relaxed" data-testid="text-price-disclaimer">
-            <Info className="h-5 w-5 shrink-0 text-[#B8964A]" strokeWidth={1.5} />
+
+        <Reveal delay={0.15}>
+          <div
+            className="mt-8 flex items-start gap-3.5 rounded-xl bg-[#11241F]/[0.05] border border-[#11241F]/15 p-5 text-sm md:text-base text-[#222222]/85 leading-relaxed"
+            data-testid="text-price-disclaimer"
+          >
+            <Info className="h-5 w-5 shrink-0 text-[#8C6A24] mt-0.5" strokeWidth={1.75} />
             <p>{t.prices.disclaimer}</p>
           </div>
         </Reveal>
@@ -116,28 +261,52 @@ export function Services() {
       <div className="mx-auto max-w-7xl px-5 md:px-10">
         <Reveal>
           <Eyebrow>{t.services.eyebrow}</Eyebrow>
-          <h2 className="font-display text-4xl md:text-6xl text-[#11241F] mt-5 max-w-3xl">{t.services.title}</h2>
+          <h2 className="font-display text-4xl md:text-5xl lg:text-6xl text-[#11241F] mt-4 max-w-3xl leading-tight">{t.services.title}</h2>
         </Reveal>
-        <div className="mt-16 grid md:grid-cols-12 gap-5">
+        <div className="mt-14 grid md:grid-cols-12 gap-5">
           {t.services.items.map((s, i) => {
             const Icon = ICONS[i];
             const feature = i === 0;
             return (
-              <Reveal key={s.name} delay={i * 0.1} className={feature ? "md:col-span-12 lg:col-span-6 lg:row-span-2" : "md:col-span-6 lg:col-span-6"}>
-                <article className={`group relative h-full rounded-3xl p-8 md:p-10 transition-transform duration-500 hover:-translate-y-1 ${feature ? "bg-[#11241F] text-[#F7F4ED]" : "bg-[#F7F4ED] text-[#222] border border-[#11241F]/10"}`} data-testid={`card-service-${i}`}>
+              <Reveal key={s.name} delay={i * 0.08} className={feature ? "md:col-span-12 lg:col-span-6 lg:row-span-2" : "md:col-span-6 lg:col-span-6"}>
+                <article
+                  className={`group relative h-full rounded-3xl p-8 md:p-10 transition-transform duration-300 hover:-translate-y-1 ${
+                    feature
+                      ? "bg-[#11241F] text-[#F7F4ED] border border-[#D9B971]/20"
+                      : "bg-[#FCFBF7] text-[#222222] border border-[#11241F]/12"
+                  }`}
+                  data-testid={`card-service-${i}`}
+                >
                   <div className="flex items-start justify-between">
-                    <div className={`h-12 w-12 rounded-full flex items-center justify-center ${feature ? "bg-[#D9B971]/15 text-[#D9B971]" : "bg-[#11241F] text-[#D9B971]"}`}>
-                      <Icon className="h-5 w-5" strokeWidth={1.5} />
+                    <div
+                      className={`h-12 w-12 rounded-full flex items-center justify-center ${
+                        feature ? "bg-[#D9B971]/15 text-[#D9B971]" : "bg-[#11241F] text-[#D9B971]"
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" strokeWidth={1.6} />
                     </div>
-                    <span className={`text-[10px] tracking-widest uppercase rounded-full px-3 py-1 border ${feature ? "border-[#D9B971]/30 text-[#D9B971]" : "border-[#11241F]/15 text-[#11241F]/60"}`}>{t.services.soon}</span>
+                    <span
+                      className={`text-xs font-medium tracking-wide rounded-full px-3.5 py-1 border ${
+                        feature ? "border-[#D9B971]/40 text-[#D9B971]" : "border-[#11241F]/20 text-[#11241F]/80"
+                      }`}
+                    >
+                      {t.services.soon}
+                    </span>
                   </div>
-                  <div className={`mt-10 text-xs ${feature ? "text-[#D9B971]/70" : "text-[#B8964A]"}`}>0{i + 1} · {s.en}</div>
-                  <h3 className={`font-display mt-2 ${feature ? "text-5xl md:text-6xl" : "text-3xl md:text-4xl"} ${feature ? "text-[#F7F4ED]" : "text-[#11241F]"}`}>{s.name}</h3>
-                  <p className={`mt-5 leading-relaxed max-w-md ${feature ? "text-[#F7F4ED]/70" : "text-[#222]/70"}`}>{s.desc}</p>
-                  <ul className={`mt-8 space-y-3 text-sm ${feature ? "lg:mt-24" : ""}`}>
+                  <div className={`mt-9 text-sm font-medium ${feature ? "text-[#D9B971]" : "text-[#8C6A24]"}`}>
+                    0{i + 1} · {s.en}
+                  </div>
+                  <h3 className={`font-display mt-2 ${feature ? "text-4xl md:text-5xl" : "text-3xl md:text-4xl"} ${feature ? "text-[#F7F4ED]" : "text-[#11241F]"}`}>
+                    {s.name}
+                  </h3>
+                  <p className={`mt-4 text-base leading-relaxed max-w-md ${feature ? "text-[#F7F4ED]/85" : "text-[#222222]/80"}`}>
+                    {s.desc}
+                  </p>
+                  <ul className={`mt-8 space-y-3 text-sm md:text-base ${feature ? "lg:mt-20" : ""}`}>
                     {s.points.map((p) => (
-                      <li key={p} className={`flex items-center gap-3 pt-3 border-t ${feature ? "border-[#F7F4ED]/10" : "border-[#11241F]/8"}`}>
-                        <Sparkle className="h-2.5 w-2.5 text-[#D9B971]" />{p}
+                      <li key={p} className={`flex items-center gap-3 pt-3 border-t ${feature ? "border-[#F7F4ED]/15 text-[#F7F4ED]/90" : "border-[#11241F]/10 text-[#222222]/85"}`}>
+                        <Sparkle className="h-2.5 w-2.5 shrink-0 text-[#D9B971]" />
+                        {p}
                       </li>
                     ))}
                   </ul>
@@ -154,19 +323,23 @@ export function Services() {
 export function Principles() {
   const { t } = useI18n();
   return (
-    <section id="principles" className="bg-[#F7F4ED] py-24 md:py-36">
+    <section id="principles" className="bg-[#F7F4ED] py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-5 md:px-10">
-        <Reveal><Eyebrow>{t.principles.eyebrow}</Eyebrow></Reveal>
-        <Reveal delay={0.1}>
-          <blockquote className="font-display text-4xl md:text-7xl text-[#11241F] mt-8 max-w-5xl leading-[1.15]">{t.principles.quote}</blockquote>
+        <Reveal>
+          <Eyebrow>{t.principles.eyebrow}</Eyebrow>
         </Reveal>
-        <div className="gold-rule mt-16" />
+        <Reveal delay={0.08}>
+          <blockquote className="font-display text-4xl md:text-6xl text-[#11241F] mt-6 max-w-5xl leading-[1.2]">
+            {t.principles.quote}
+          </blockquote>
+        </Reveal>
+        <div className="gold-rule mt-14" />
         <div className="grid md:grid-cols-3 gap-10 mt-12">
           {t.principles.items.map(([h, b], i) => (
-            <Reveal key={h} delay={i * 0.1}>
-              <div className="font-display text-sm text-[#B8964A]">0{i + 1}</div>
-              <h4 className="text-xl text-[#11241F] font-medium mt-3">{h}</h4>
-              <p className="text-[#222]/65 mt-2 leading-relaxed">{b}</p>
+            <Reveal key={h} delay={i * 0.08}>
+              <div className="font-display text-base font-semibold text-[#8C6A24]">0{i + 1}</div>
+              <h4 className="text-xl text-[#11241F] font-semibold mt-2.5">{h}</h4>
+              <p className="text-base text-[#222222]/80 mt-2 leading-relaxed">{b}</p>
             </Reveal>
           ))}
         </div>
@@ -180,12 +353,18 @@ export function CTA({ onAuth }: { onAuth: AuthFn }) {
   return (
     <section className="bg-[#F7F4ED] pb-24 px-5 md:px-10">
       <Reveal className="mx-auto max-w-7xl">
-        <div className="relative overflow-hidden rounded-[2rem] bg-[#11241F] px-8 py-16 md:px-16 md:py-20 flex flex-col md:flex-row md:items-center justify-between gap-8 shimmer">
+        <div className="relative overflow-hidden rounded-[2rem] bg-[#11241F] border border-[#D9B971]/20 px-8 py-14 md:px-16 md:py-18 flex flex-col md:flex-row md:items-center justify-between gap-8 shimmer">
           <div>
-            <h3 className="font-display text-3xl md:text-5xl text-[#F7F4ED]">{t.cta.title}</h3>
-            <p className="text-[#F7F4ED]/60 mt-3">{t.cta.body}</p>
+            <h3 className="font-display text-3xl md:text-5xl text-[#F7F4ED] leading-tight">{t.cta.title}</h3>
+            <p className="text-base text-[#F7F4ED]/80 mt-3">{t.cta.body}</p>
           </div>
-          <button onClick={() => onAuth("register")} className="relative self-start md:self-auto rounded-full bg-[#D9B971] text-[#11241F] px-8 py-4 text-sm font-medium hover:bg-[#e6ca88] transition-colors" data-testid="button-cta-register">{t.cta.button}</button>
+          <button
+            onClick={() => onAuth("register")}
+            className="relative self-start md:self-auto rounded-full bg-[#D9B971] text-[#11241F] px-8 py-4 text-sm md:text-base font-semibold hover:bg-[#e6ca88] transition-colors"
+            data-testid="button-cta-register"
+          >
+            {t.cta.button}
+          </button>
         </div>
       </Reveal>
     </section>
@@ -195,18 +374,18 @@ export function CTA({ onAuth }: { onAuth: AuthFn }) {
 export function Footer() {
   const { t } = useI18n();
   return (
-    <footer className="bg-[#11241F] text-[#F7F4ED]/60 py-14">
+    <footer className="bg-[#11241F] text-[#F7F4ED]/80 py-14 border-t border-[#D9B971]/15">
       <div className="mx-auto max-w-7xl px-5 md:px-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
         <div className="flex items-center gap-5">
           <Logo className="h-14" />
           <div>
             <div className="font-display text-xl text-[#D9B971]">{t.hero.slogan}</div>
-            <div className="text-xs mt-1">{t.footer.made}</div>
+            <div className="text-sm text-[#F7F4ED]/75 mt-1">{t.footer.made}</div>
           </div>
         </div>
-        <div className="text-xs md:text-end space-y-1">
-          <div data-testid="text-copyright">{t.footer.rights}</div>
-          <div className="text-[#D9B971]/60">{t.footer.demo}</div>
+        <div className="text-sm md:text-end space-y-1.5">
+          <div className="text-[#F7F4ED]/85" data-testid="text-copyright">{t.footer.rights}</div>
+          <div className="text-[#D9B971]/90">{t.footer.demo}</div>
         </div>
       </div>
     </footer>

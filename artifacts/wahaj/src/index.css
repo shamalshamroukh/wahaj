@@ -434,14 +434,14 @@
   }
 }
 
-:root { --forest:#11241F; --gold:#D9B971; --ivory:#F7F4ED; --charcoal:#222222; --logo-bg:#012112; }
+:root { --forest:#11241F; --gold:#D9B971; --ivory:#F7F4ED; --charcoal:#222222; }
 html[lang='en'] body { font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif; }
-html[lang='ar'] body { font-family: 'IBM Plex Sans Arabic', sans-serif; }
+html[lang='ar'] body { font-family: 'IBM Plex Sans Arabic', 'Tajawal', sans-serif; }
 html { scroll-behavior: smooth; }
-body::after { content:''; position:fixed; inset:0; pointer-events:none; z-index:100; opacity:.05;
+body::after { content:''; position:fixed; inset:0; pointer-events:none; z-index:100; opacity:.04;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.font-display { font-family: 'Cormorant Garamond', 'IBM Plex Sans Arabic', serif; }
-html[lang='ar'] .font-display { font-family: 'IBM Plex Sans Arabic', serif; font-weight: 300; }
+.font-display { font-family: 'Cormorant Garamond', 'Tajawal', serif; font-weight: 500; }
+html[lang='ar'] .font-display { font-family: 'Tajawal', 'IBM Plex Sans Arabic', sans-serif; font-weight: 700; }
 .gold-rule { background: linear-gradient(90deg, transparent, #D9B971, transparent); height:1px; }
 @keyframes shimmer { 0%{transform:translateX(-120%)} 100%{transform:translateX(220%)} }
 .shimmer::before{content:'';position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,rgba(217,185,113,.18),transparent);animation:shimmer 5s ease-in-out infinite}
