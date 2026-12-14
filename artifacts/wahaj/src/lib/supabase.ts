@@ -14,6 +14,26 @@ export type UserProfile = {
   updated_at: string;
 };
 
+export type GoldGoalRow = {
+  id: string;
+  user_id: string;
+  monthly_income_kwd: number;
+  monthly_obligations_kwd: number;
+  target_weight_grams: number;
+  target_karat: 24 | 22 | 21 | 18;
+  duration_months: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type GoldGoalContributionRow = {
+  id: string;
+  goal_id: string;
+  user_id: string;
+  amount_kwd: number;
+  created_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -32,6 +52,43 @@ export type Database = {
           full_name?: string | null;
           preferred_language?: "ar" | "en";
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      gold_goals: {
+        Row: GoldGoalRow;
+        Insert: {
+          id?: string;
+          user_id?: string;
+          monthly_income_kwd: number;
+          monthly_obligations_kwd: number;
+          target_weight_grams: number;
+          target_karat: 24 | 22 | 21 | 18;
+          duration_months: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          monthly_income_kwd?: number;
+          monthly_obligations_kwd?: number;
+          target_weight_grams?: number;
+          target_karat?: 24 | 22 | 21 | 18;
+          duration_months?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      gold_goal_contributions: {
+        Row: GoldGoalContributionRow;
+        Insert: {
+          id?: string;
+          goal_id: string;
+          user_id?: string;
+          amount_kwd: number;
+          created_at?: string;
+        };
+        Update: {
+          amount_kwd?: number;
         };
         Relationships: [];
       };
