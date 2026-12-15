@@ -34,3 +34,7 @@ description: Standing user requirements for WAHAJ stack, Supabase backend, prici
 - **Brand Identity**: Preserve the official attached WAHAJ logo intact (`attached_assets/same_as_previous_golden_arabic_وهج_with_wahaj_1797244073177.png`). Palette: Dark forest green `#11241F`, Gold `#D9B971`, Ivory `#F7F4ED`, Charcoal `#222222`. Slogans: Arabic `قيمة تتجاوز البريق` / English `Value Beyond the Shine`. Full bilingual Arabic (RTL) and English (LTR).
   **Why:** Official WAHAJ brand guidelines supplied by the user.
   **How to apply:** Use these exact hex values, slogans, and logo across all screens.
+
+- **BASEERA AI architecture**: Deterministic gold calculations live exclusively in application code; AI narrative reports are validated to reject numeric digits so the model never invents or overrides figures. Reports are ephemeral (not persisted), authenticated with Supabase bearer tokens, rate-limited via user-scoped RLS usage slots, and call OpenRouter directly with server-side `OPENROUTER_API_KEY` for Replit and Vercel portability.
+  **Why:** Prevents fabricated financial numbers, avoids privileged database RPCs, and works identically across Replit Express and Vercel serverless deployment.
+  **How to apply:** Keep all future BASEERA numeric logic deterministic in shared code and never expose `OPENROUTER_API_KEY` to the browser bundle.
