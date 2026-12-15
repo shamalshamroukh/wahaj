@@ -5,6 +5,7 @@ dist
 tmp
 out-tsc
 *.tsbuildinfo
+/artifacts/wahaj/baseera-runtime.js
 .expo
 .expo-shared
 .next

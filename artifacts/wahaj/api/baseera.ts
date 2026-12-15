@@ -1,4 +1,4 @@
-import { handleBaseeraReport } from "@workspace/baseera/server";
+import { handleBaseeraReport } from "../baseera-runtime.js";
 
 export default {
   async fetch(request: Request): Promise<Response> {
