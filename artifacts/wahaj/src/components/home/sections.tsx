@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowUpRight, Scale, PiggyBank, Gem, Info } from "lucide-react";
+import { ArrowUpRight, Scale, PiggyBank, Gem, Info, Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { GoldPricePanel } from "@/components/pricing/gold-price-panel";
 import { Eyebrow, HeroLogo, Logo, Reveal, Sparkle, HERO_GOLD_VISUAL } from "./shared";
@@ -215,6 +215,12 @@ export function Services({ onAuth }: { onAuth: AuthFn }) {
                   <p className="mt-3 text-sm md:text-[0.95rem] leading-relaxed text-[#222222]/80">
                     {s.desc}
                   </p>
+                  {i === 0 && (
+                    <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#8C6A24]" data-testid="badge-home-baseera">
+                      <Sparkles className="h-3.5 w-3.5" />
+                      {t.baseera.poweredBy}
+                    </p>
+                  )}
 
                   <ul className="mt-6 space-y-2.5 text-sm">
                     {s.points.map((p) => (

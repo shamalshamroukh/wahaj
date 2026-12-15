@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Scale,
   ShieldCheck,
+  Sparkles,
   User as UserIcon,
 } from "lucide-react";
 import { useI18n, type Lang } from "@/lib/i18n";
@@ -323,6 +324,12 @@ export default function DashboardPage() {
                     </div>
                     <h3 className="font-display text-2xl text-[#11241F] mt-5">{item.name}</h3>
                     <p className="text-sm text-[#222222]/75 mt-2 leading-relaxed">{item.desc}</p>
+                    {i === 0 && (
+                      <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#8C6A24]" data-testid="badge-dashboard-baseera">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        {t.baseera.poweredBy}
+                      </p>
+                    )}
                   </div>
                   {i < 3 && (
                     <Link

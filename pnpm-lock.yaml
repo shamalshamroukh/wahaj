@@ -182,6 +182,9 @@ importers:
       '@workspace/api-zod':
         specifier: workspace:*
         version: link:../../lib/api-zod
+      '@workspace/baseera':
+        specifier: workspace:*
+        version: link:../../lib/baseera
       '@workspace/db':
         specifier: workspace:*
         version: link:../../lib/db
@@ -417,6 +420,12 @@ importers:
       '@supabase/supabase-js':
         specifier: ^2.120.0
         version: 2.120.0
+      '@workspace/api-zod':
+        specifier: workspace:*
+        version: link:../../lib/api-zod
+      '@workspace/baseera':
+        specifier: workspace:*
+        version: link:../../lib/baseera
     devDependencies:
       '@hookform/resolvers':
         specifier: ^3.10.0
@@ -622,6 +631,15 @@ importers:
 
   lib/api-zod:
     dependencies:
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+
+  lib/baseera:
+    dependencies:
+      '@workspace/api-zod':
+        specifier: workspace:*
+        version: link:../api-zod
       zod:
         specifier: 'catalog:'
         version: 4.6.7

@@ -3,7 +3,9 @@ import { useForm, useWatch, type FieldErrors, type Resolver } from "react-hook-f
 import { z } from "zod";
 import { Link } from "wouter";
 import { ArrowLeft, ArrowUpRight, RefreshCw, Scale, ShieldAlert } from "lucide-react";
+import type { BaseeraOfferInput } from "@workspace/api-zod";
 import { Logo } from "@/components/home/shared";
+import { BaseeraAnalysis } from "@/components/gold-balance/baseera-analysis";
 import { useI18n } from "@/lib/i18n";
 import { useGoldPricing } from "@/lib/use-gold-pricing";
 import type { Karat } from "@/lib/gold-pricing";
@@ -85,6 +87,16 @@ export default function GoldBalancePage() {
     }
   }, [parsedInput, hasPricing, selectedPrice]);
   const calculationError = parsedInput.success && hasPricing && result === null;
+  const baseeraOffer: BaseeraOfferInput | null =
+    parsedInput.success && hasPricing && selectedPrice !== null && result !== null
+      ? {
+          karat: selectedKarat,
+          weightGrams: Number(parsedInput.data.weight),
+          offeredPriceKwd: Number(parsedInput.data.offer),
+          resaleDeductionPercent: Number(parsedInput.data.deduction),
+          referencePriceKwdPerGram: selectedPrice,
+        }
+      : null;
 
   const number = (value: number) =>
     new Intl.NumberFormat(lang === "ar" ? "ar-KW" : "en-KW", {
@@ -432,6 +444,20 @@ export default function GoldBalancePage() {
             </p>
           </section>
         </div>
+
+        <BaseeraAnalysis
+          primaryOffer={baseeraOffer}
+          prices={snapshot.prices}
+          pricingStatus={
+            snapshot.status === "stale"
+              ? "stale"
+              : snapshot.status === "cached"
+                ? "cached"
+                : "updated"
+          }
+          goldPriceUpdatedAt={snapshot.goldUpdatedAt}
+          exchangeRateUpdatedAt={snapshot.exchangeRateUpdatedAt}
+        />
       </main>
     </div>
   );

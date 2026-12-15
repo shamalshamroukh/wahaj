@@ -1,0 +1,17 @@
+{
+  "name": "@workspace/baseera",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/service.ts"
+  },
+  "dependencies": {
+    "@workspace/api-zod": "workspace:*",
+    "zod": "catalog:"
+  }
+}

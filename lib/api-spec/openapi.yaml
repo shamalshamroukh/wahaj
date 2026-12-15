@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: baseera
+    description: Authenticated BASEERA gold-purchase analysis
 paths:
   /healthz:
     get:
@@ -24,6 +26,57 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /baseera:
+    post:
+      operationId: generateBaseeraReport
+      tags: [baseera]
+      summary: Generate an authenticated BASEERA purchase report
+      description: Generates narrative analysis from validated gold offer inputs and deterministic application calculations.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BaseeraReportInput"
+      responses:
+        "200":
+          description: Validated BASEERA report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BaseeraReportResponse"
+        "400":
+          description: Invalid report input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: A valid authenticated session is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Per-user report limit reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "502":
+          description: AI provider returned an invalid response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "503":
+          description: BASEERA report service is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +86,140 @@ components:
           type: string
       required:
         - status
+    BaseeraOfferInput:
+      type: object
+      additionalProperties: false
+      properties:
+        karat:
+          type: integer
+          enum: [18, 21, 22, 24]
+        weightGrams:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 100000
+        offeredPriceKwd:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 1000000000
+        resaleDeductionPercent:
+          type: number
+          minimum: 0
+          exclusiveMaximum: 100
+        referencePriceKwdPerGram:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 1000000
+      required:
+        - karat
+        - weightGrams
+        - offeredPriceKwd
+        - resaleDeductionPercent
+        - referencePriceKwdPerGram
+    BaseeraReportInput:
+      type: object
+      additionalProperties: false
+      properties:
+        language:
+          type: string
+          enum: [ar, en]
+        purchasePurpose:
+          type: string
+          enum: [investment, personal_jewelry, gift, investment_and_personal]
+        pricingStatus:
+          type: string
+          enum: [updated, cached, stale]
+        goldPriceUpdatedAt:
+          type: ["string", "null"]
+        exchangeRateUpdatedAt:
+          type: ["string", "null"]
+        primaryOffer:
+          $ref: "#/components/schemas/BaseeraOfferInput"
+        comparisonOffer:
+          oneOf:
+            - $ref: "#/components/schemas/BaseeraOfferInput"
+            - type: "null"
+      required:
+        - language
+        - purchasePurpose
+        - pricingStatus
+        - goldPriceUpdatedAt
+        - exchangeRateUpdatedAt
+        - primaryOffer
+    BaseeraReport:
+      type: object
+      additionalProperties: false
+      properties:
+        executiveSummary:
+          type: string
+          minLength: 10
+          maxLength: 700
+        priceTransparency:
+          type: string
+          minLength: 10
+          maxLength: 700
+        strengths:
+          type: array
+          minItems: 1
+          maxItems: 4
+          items:
+            type: string
+            minLength: 5
+            maxLength: 240
+        potentialRisks:
+          type: array
+          minItems: 1
+          maxItems: 4
+          items:
+            type: string
+            minLength: 5
+            maxLength: 240
+        purposeAlignment:
+          type: string
+          minLength: 10
+          maxLength: 700
+        breakEvenExplanation:
+          type: string
+          minLength: 10
+          maxLength: 700
+        sellerQuestions:
+          type: array
+          minItems: 2
+          maxItems: 5
+          items:
+            type: string
+            minLength: 5
+            maxLength: 240
+        balancedAssessment:
+          type: string
+          minLength: 10
+          maxLength: 700
+      required:
+        - executiveSummary
+        - priceTransparency
+        - strengths
+        - potentialRisks
+        - purposeAlignment
+        - breakEvenExplanation
+        - sellerQuestions
+        - balancedAssessment
+    BaseeraReportResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        report:
+          $ref: "#/components/schemas/BaseeraReport"
+      required:
+        - report
+    ApiError:
+      type: object
+      additionalProperties: false
+      properties:
+        error:
+          type: string
+      required:
+        - error
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
 
