@@ -7,7 +7,7 @@ import { analyzeBaseeraReport } from "./analysis.ts";
 
 const OPENROUTER_MODEL = "anthropic/claude-sonnet-5.5";
 const OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
-const OPENROUTER_MAX_TOKENS = 2_500;
+const OPENROUTER_MAX_TOKENS = 1_800;
 const AUTH_TIMEOUT_MS = 8_000;
 const OPENROUTER_TIMEOUT_MS = 30_000;
 const MINUTE_LIMIT = 3;
@@ -272,6 +272,8 @@ function buildAnalysisContext(input: BaseeraReportInput): string {
     estimatedImmediateGainLossKwd: calculated.immediateResaleGainLossKwd,
     breakEvenPriceKwdPerGram: calculated.breakEvenPriceKwdPerGram,
     requiredGoldPriceChangePercent: calculated.requiredGoldPriceChangePercent,
+    offeredBelowRawGoldValue: calculated.additionalCostKwd < 0,
+    alreadyAboveBreakEven: calculated.requiredGoldPriceChangePercent <= 0,
   });
 
   return JSON.stringify({
@@ -282,6 +284,7 @@ function buildAnalysisContext(input: BaseeraReportInput): string {
       goldPriceUpdatedAt: input.goldPriceUpdatedAt,
       exchangeRateUpdatedAt: input.exchangeRateUpdatedAt,
     },
+    hasComparisonOffer: Boolean(input.comparisonOffer && analysis.comparison),
     primaryOffer: numbers(input.primaryOffer, analysis.primary),
     comparisonOffer:
       input.comparisonOffer && analysis.comparison
@@ -289,8 +292,8 @@ function buildAnalysisContext(input: BaseeraReportInput): string {
         : null,
     caution:
       input.language === "ar"
-        ? "كل الأرقام المعروضة حُسبت برمجيًا. لا تضف أرقامًا أو توقعات سوقية."
-        : "All figures are calculated by the application. Do not add numeric values or market forecasts.",
+        ? "كل الأرقام حُسبت برمجيًا وتُعرض للمستخدم في الواجهة. لا تكرر أرقام الأسعار أو الأوزان أو النسب، ولا تخترع معايير سوقية أو توقعات."
+        : "All figures are calculated by the app and shown in the UI. Do not write prices, weights, percentages, market benchmarks, or forecasts.",
   });
 }
 
@@ -458,15 +461,15 @@ export async function handleBaseeraReport(
             role: "system",
             content:
               parsed.data.language === "ar"
-                ? "أنت BASEERA، مساعد محايد لشرح تحليل شراء الذهب. أعد كائن JSON فقط بهذه الحقول الثمانية الدقيقة ولا تضف أي حقول أخرى: executiveSummary، priceTransparency، strengths (مصفوفة من عنصر إلى أربعة عناصر)، potentialRisks (مصفوفة من عنصر إلى أربعة عناصر)، purposeAlignment، breakEvenExplanation، sellerQuestions (مصفوفة من سؤالين إلى خمسة أسئلة)، balancedAssessment. اكتب جميع النصوص بالعربية الفصحى الواضحة وبإيجاز (كل فقرة أقل من ستمئة حرف وكل عنصر في القوائم أقل من مئتين وعشرين حرفًا). لا تكتب أي أرقام للأسعار أو الأوزان أو النسب المئوية أو التوقعات، ولا تخترع حسابات جديدة؛ عبّر عنها وصفياً. لا تقدم توصية شراء أو بيع، ولا تصف العرض بأنه عادل أو غير عادل. اشرح أن الفرق قد يشمل المصنعية والتصميم وهامش التاجر ورسومًا أخرى. بيّن أن النتائج تقديرية وليست ضمانًا. إذا كانت حالة التسعير قديمة أو مخزنة مؤقتًا، وضّح أن السعر المرجعي قد لا يعكس حركة السوق الحالية."
-                : "You are BASEERA, a neutral assistant explaining a gold-purchase analysis. Return only a JSON object with these exact eight fields and no extra keys: executiveSummary, priceTransparency, strengths (array of 1 to 4 concise strings), potentialRisks (array of 1 to 4 concise strings), purposeAlignment, breakEvenExplanation, sellerQuestions (array of 2 to 5 concise strings), balancedAssessment. Write every string in English. Keep each paragraph concise (under 600 characters) and each list item under 220 characters. Do not write prices, weights, percentages, forecasts, or new calculations; describe the application-calculated results qualitatively. Do not recommend buying or selling and do not label an offer fair or unfair. Explain that differences may include workmanship, design, retailer margins, and other charges. State that estimates are not guarantees. If pricingStatus is stale or cached, explicitly qualify the reference price as potentially outdated.",
+                ? "أنت بصيرة (BASEERA)، محلل مالي محايد داخل تطبيق وهج لشرح عروض شراء الذهب بأسلوب تحريري احترافي وعربي طبيعي سلس غير مترجم حرفيًا. أعد كائن JSON فقط بهذه الحقول الثمانية الدقيقة دون أي حقول إضافية: executiveSummary (الخلاصة التنفيذية: جملتان مركزتان تبرزان أهم نتيجة في العرض)، priceTransparency (شفافية السعر: جملتان إلى ثلاث تشرح العلاقة بين قيمة الذهب الخام وسعر العرض، مع التفريق بوضوح بين التكلفة الإضافية والمصنعية المؤكدة لأن الفرق قد يشمل التصميم وهامش التاجر ورسومًا أخرى)، purposeAlignment (ملاءمة هدف الشراء: جملتان تقيسان ملاءمة العرض للغرض المختار دون تكرار)، strengths (نقاط القوة: مصفوفة من عنصر إلى ثلاثة عناصر دقيقة مرتبطة بهذا العرض)، potentialRisks (المخاطر والاعتبارات: مصفوفة من عنصر إلى ثلاثة عناصر محددة لهذا العرض)، breakEvenExplanation (نقطة التعادل: جملتان تشرحان ما يتطلبه استرداد تكلفة الشراء مع خصم إعادة البيع دون تكرار شفافية السعر)، sellerQuestions (أسئلة للبائع: مصفوفة من ثلاثة إلى أربعة أسئلة عملية ومباشرة مفصلة على هذا العرض)، balancedAssessment (التقييم النهائي: جملتان متوازنتان بلا توصية شراء أو بيع). القواعد الصارمة: امنع التكرار بين الأقسام وتجنب النصائح العامة والحشو. اكتب كل فقرة بأقل من أربعمئة وخمسين حرفًا وكل نقطة بأقل من مئة وثمانين حرفًا. لا تكتب أي أرقام للأسعار أو الأوزان أو النسب المئوية أو العوائد (الأرقام الموثقة معروضة برمجيًا في الواجهة). إذا كان offeredBelowRawGoldValue صحيحًا، نبّه بوضوح إلى ضرورة التحقق من الوزن والعيار والدمغة وتفاصيل العرض. إذا كانت حالة التسعير cached أو stale، اذكر بالعربية فقط أن السعر المرجعي قد لا يعكس حركة السوق الحالية (ولا تكتب كلمات إنجليزية داخل النص العربي). إذا وُجد عرض ثانٍ للمقارنة، أدمج الفروقات العملية بين العرضين في الأقسام المناسبة. لا تخترع معايير سوقية ولا تتوقع الأسعار ولا تمنح تقييم عدالة ولا تضمن عوائد."
+                : "You are BASEERA, a neutral gold-purchase analyst inside WAHAJ writing a concise, executive-grade financial brief. Return only a JSON object with these exact eight keys and no extra fields: executiveSummary (2 crisp sentences highlighting the single most important takeaway), priceTransparency (2-3 sentences explaining the gap between raw gold value and offered price, clearly distinguishing additional purchase costs from confirmed workmanship since the gap may cover design, retailer margin, and other charges), purposeAlignment (2 focused sentences evaluating fit for the chosen purpose without repeating earlier points), strengths (array of 1 to 3 offer-specific strengths), potentialRisks (array of 1 to 3 offer-specific risks or considerations), breakEvenExplanation (2 crisp sentences explaining what is needed to recover purchase cost under the resale deduction without repeating priceTransparency), sellerQuestions (array of 3 to 4 actionable, offer-tailored questions for the seller), balancedAssessment (2 calm, balanced sentences with no buy/sell recommendation). Strict rules: zero repetition across sections, no generic financial filler, each paragraph under 450 characters and each bullet under 180 characters. Do not write prices, weights, percentages, or return figures (verified numbers are rendered by the app). If offeredBelowRawGoldValue is true, explicitly advise verifying weight, purity/hallmark, and offer terms. If pricingStatus is cached or stale, note that the reference price may not reflect current market movement. If comparisonOffer is present, weave direct comparison insights into relevant sections. Never invent market benchmarks, forecast prices, assign fairness scores, or guarantee returns.",
           },
           {
             role: "user",
             content:
               parsed.data.language === "ar"
-                ? `حلّل البيانات المحسوبة التالية وقدم شرحًا موجزًا ومتوازنًا بصيغة JSON فقط. لا تكتب أرقامًا للأسعار أو الأوزان أو النسب المئوية أو حسابات جديدة. إذا كانت حالة الأسعار قديمة أو مخزنة مؤقتًا، وضّح أن السعر المرجعي قد لا يعكس حركة السوق الحالية. purposeAlignment يشرح الملاءمة للغرض المحدد، وbreakEvenExplanation يشرح معنى التعادل، وsellerQuestions يتضمن أسئلة عملية للبائع. البيانات: ${context}`
-                : `Analyze the following application-calculated data and provide a concise, balanced explanation as a JSON object only. Do not write prices, weights, percentages, or new calculations. If pricingStatus is stale or cached, state that the reference may not reflect current market movements. purposeAlignment should discuss the stated purpose, breakEvenExplanation should explain the meaning of break-even, and sellerQuestions should provide practical questions for the seller. Data: ${context}`,
+                ? `صُغ تقرير بصيرة موجزًا ومخصصًا لهذا العرض بصيغة JSON فقط وبأسلوب عربي مالي طبيعي دون تكرار بين الأقسام ودون ذكر أرقام أسعار أو أوزان أو نسب. البيانات المحسوبة: ${context}`
+                : `Write a concise, personalized BASEERA brief for this offer as a JSON object only, with no repetition across sections and no numeric prices, weights, or percentages. Calculated data: ${context}`,
           },
         ],
       }),

@@ -19,6 +19,7 @@ import { analyzeBaseeraOffer, simulateResale } from "@workspace/baseera";
 import type { GoldKaratPrice, Karat } from "@/lib/gold-pricing";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { BaseeraReportView } from "./baseera-report-view";
 
 const KARATS = [24, 22, 21, 18] as const;
 const PURPOSES = [
@@ -189,16 +190,6 @@ export function BaseeraAnalysis({
       setReportLoading(false);
     }
   }
-
-  const reportSections = report
-    ? [
-        [t.baseera.executiveSummary, report.executiveSummary],
-        [t.baseera.priceTransparency, report.priceTransparency],
-        [t.baseera.purposeAlignment, report.purposeAlignment],
-        [t.baseera.breakEvenExplanation, report.breakEvenExplanation],
-        [t.baseera.balancedAssessment, report.balancedAssessment],
-      ]
-    : [];
 
   return (
     <section
@@ -520,20 +511,18 @@ export function BaseeraAnalysis({
                   {t.baseera.generatingReport}
                 </div>
               )}
-              {report && (
-                <div className="mt-5 space-y-3" data-testid="panel-baseera-report" aria-live="polite">
-                  {reportSections.map(([heading, content]) => (
-                    <ReportBlock key={heading} title={heading} content={content} />
-                  ))}
-                  {[
-                    [t.baseera.strengths, report.strengths],
-                    [t.baseera.potentialRisks, report.potentialRisks],
-                    [t.baseera.sellerQuestions, report.sellerQuestions],
-                  ].map(([heading, content]) => (
-                    <ReportList key={heading as string} title={heading as string} items={content as string[]} />
-                  ))}
-                  <p className="pt-1 text-xs leading-relaxed text-[#52665E]">{t.baseera.reportDisclaimer}</p>
-                </div>
+              {report && primaryAnalysis && (
+                <BaseeraReportView
+                  report={report}
+                  primaryAnalysis={primaryAnalysis}
+                  comparisonAnalysis={comparisonEnabled ? comparisonAnalysis : null}
+                  purposeLabel={t.baseera.purposes[purpose]}
+                  pricingStatus={pricingStatus}
+                  number={number}
+                  percent={percent}
+                  signedMoney={signedMoney}
+                  signedPercent={signedPercent}
+                />
               )}
             </article>
           </>
@@ -610,30 +599,5 @@ function OfferSummary({
         <Metric label={labels.breakEvenIncrease} value={signedPercent(analysis.requiredGoldPriceChangePercent)} compact />
       </div>
     </div>
-  );
-}
-
-function ReportBlock({ title, content }: { title: string; content: string }) {
-  return (
-    <section className="rounded-xl border border-[#11241F]/10 bg-white px-4 py-3.5">
-      <h4 className="text-sm font-semibold text-[#11241F]">{title}</h4>
-      <p className="mt-1.5 text-sm leading-relaxed text-[#3F514A]">{content}</p>
-    </section>
-  );
-}
-
-function ReportList({ title, items }: { title: string; items: string[] }) {
-  return (
-    <section className="rounded-xl border border-[#11241F]/10 bg-white px-4 py-3.5">
-      <h4 className="text-sm font-semibold text-[#11241F]">{title}</h4>
-      <ul className="mt-2 space-y-2 text-sm leading-relaxed text-[#3F514A]">
-        {items.map((item, index) => (
-          <li key={`${index}-${item}`} className="flex items-start gap-2">
-            <Sparkles className="mt-1 h-3.5 w-3.5 shrink-0 text-[#8C6A24]" />
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
