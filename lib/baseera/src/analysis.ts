@@ -1,4 +1,7 @@
-import type { BaseeraOfferInput, BaseeraReportInput } from "@workspace/api-zod";
+import type { infer as Infer } from "zod";
+import type { GenerateBaseeraReportBody } from "@workspace/api-zod/runtime";
+type BaseeraReportInput = Infer<typeof GenerateBaseeraReportBody>;
+type BaseeraOfferInput = BaseeraReportInput["primaryOffer"];
 import { calculateGoldBalance } from "./gold-balance.ts";
 
 export interface BaseeraOfferAnalysis {

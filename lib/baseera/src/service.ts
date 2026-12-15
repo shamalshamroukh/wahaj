@@ -2,7 +2,9 @@ import {
   GenerateBaseeraReportBody,
   GenerateBaseeraReportResponse,
 } from "@workspace/api-zod/runtime";
-import type { BaseeraOfferInput, BaseeraReportInput } from "@workspace/api-zod";
+import type { infer as Infer } from "zod";
+type BaseeraReportInput = Infer<typeof GenerateBaseeraReportBody>;
+type BaseeraOfferInput = BaseeraReportInput["primaryOffer"];
 import { analyzeBaseeraReport } from "./analysis.ts";
 
 const OPENROUTER_MODEL = "anthropic/claude-sonnet-5.5";
