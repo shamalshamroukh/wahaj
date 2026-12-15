@@ -3,6 +3,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { NumericStepper, SimulationStepper } from "@/components/ui/numeric-stepper";
 import { useI18n } from "@/lib/i18n";
 import {
   calculateGoldGoal,
@@ -248,11 +249,19 @@ export function GoalCard({
       </div>
 
       <section className="mt-5 rounded-2xl border border-[#11241F]/10 p-4 sm:p-5" aria-labelledby={`simulation-title-${goal.id}`}>
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h4 id={`simulation-title-${goal.id}`} className="font-semibold text-[#11241F]">{copy.simulation}</h4>
-          <span dir="ltr" className="rounded-full bg-[#F4EBD3] px-3 py-1 text-sm font-semibold tabular-nums text-[#765A20]">
-            {hypotheticalChangeLabel}
-          </span>
+          <SimulationStepper
+            value={priceChangePercent}
+            onChange={setPriceChangePercent}
+            min={-50}
+            max={50}
+            step={1}
+            formattedValue={hypotheticalChangeLabel}
+            fieldLabel={copy.priceChange}
+            decrementTestId={`button-goal-simulation-decrease-${goal.id}`}
+            incrementTestId={`button-goal-simulation-increase-${goal.id}`}
+          />
         </div>
         <label htmlFor={`simulation-${goal.id}`} className="mt-4 block text-sm text-[#222222]/75">
           {copy.priceChange}
@@ -286,16 +295,24 @@ export function GoalCard({
                   <FormItem>
                     <FormLabel className="text-sm text-[#222222]/75">{copy.contributionAmount}</FormLabel>
                     <FormControl>
-                      <input
-                        {...field}
-                        type="number"
+                      <NumericStepper
+                        ref={field.ref}
+                        name={field.name}
+                        value={field.value}
+                        onValueChange={field.onChange}
+                        onBlur={field.onBlur}
+                        step={1}
+                        min={0}
+                        max={999_999_999.999}
+                        maxDecimals={3}
                         inputMode="decimal"
-                        min="0"
-                        step="0.001"
-                        dir="ltr"
                         placeholder="0.000"
-                        className={textInputClass}
+                        unit={t.goldBalance.currency}
+                        fieldLabel={copy.contributionAmount}
+                        disabled={saving}
                         data-testid={`input-contribution-${goal.id}`}
+                        decrementTestId={`button-contribution-decrease-${goal.id}`}
+                        incrementTestId={`button-contribution-increase-${goal.id}`}
                       />
                     </FormControl>
                     <FormMessage />

@@ -19,6 +19,7 @@ import { analyzeBaseeraOffer, simulateResale } from "@workspace/baseera";
 import type { GoldKaratPrice, Karat } from "@/lib/gold-pricing";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { NumericStepper, SimulationStepper } from "@/components/ui/numeric-stepper";
 import { BaseeraReportView } from "./baseera-report-view";
 
 const KARATS = [24, 22, 21, 18] as const;
@@ -318,11 +319,19 @@ export function BaseeraAnalysis({
                 />
 
                 <div className="mt-5 border-t border-[#11241F]/10 pt-4">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <h4 className="text-sm font-semibold text-[#11241F]">{t.baseera.simulationTitle}</h4>
-                    <span className="rounded-full bg-[#11241F]/[0.06] px-2.5 py-1 text-xs font-semibold text-[#8C6A24]" dir="ltr">
-                      {signedPercent(simulationPercent)}
-                    </span>
+                    <SimulationStepper
+                      value={simulationPercent}
+                      onChange={setSimulationPercent}
+                      min={-30}
+                      max={30}
+                      step={1}
+                      formattedValue={signedPercent(simulationPercent)}
+                      fieldLabel={t.baseera.simulationLabel}
+                      decrementTestId="button-baseera-simulation-decrease"
+                      incrementTestId="button-baseera-simulation-increase"
+                    />
                   </div>
                   <label className="mt-3 block text-xs text-[#52665E]" htmlFor="baseera-price-simulation">
                     {t.baseera.simulationLabel}
@@ -389,38 +398,42 @@ export function BaseeraAnalysis({
                     </label>
                     <label className="text-xs font-medium text-[#52665E]">
                       {t.baseera.offerWeight}
-                      <span className="relative mt-1.5 block">
-                        <input
-                          type="number"
-                          min="0"
-                          step="any"
-                          inputMode="decimal"
+                      <span className="mt-1.5 block">
+                        <NumericStepper
                           value={comparisonWeight}
-                          onChange={(event) => setComparisonWeight(event.target.value)}
+                          onValueChange={setComparisonWeight}
+                          step={1}
+                          min={0}
+                          max={100_000}
+                          maxDecimals={3}
+                          inputMode="decimal"
                           placeholder="0.000"
-                          className="w-full rounded-xl border border-[#11241F]/15 bg-[#F7F4ED] px-3 py-2.5 pe-14 text-sm text-[#222222] outline-none focus:border-[#B8964A]"
-                          dir="ltr"
+                          unit={t.goldBalance.grams}
+                          fieldLabel={t.baseera.offerWeight}
                           data-testid="input-baseera-comparison-weight"
+                          decrementTestId="button-baseera-comparison-weight-decrease"
+                          incrementTestId="button-baseera-comparison-weight-increase"
                         />
-                        <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-xs">{t.goldBalance.grams}</span>
                       </span>
                     </label>
                     <label className="text-xs font-medium text-[#52665E]">
                       {t.baseera.offerTotal}
-                      <span className="relative mt-1.5 block">
-                        <input
-                          type="number"
-                          min="0"
-                          step="any"
-                          inputMode="decimal"
+                      <span className="mt-1.5 block">
+                        <NumericStepper
                           value={comparisonTotal}
-                          onChange={(event) => setComparisonTotal(event.target.value)}
+                          onValueChange={setComparisonTotal}
+                          step={1}
+                          min={0}
+                          max={1_000_000_000}
+                          maxDecimals={3}
+                          inputMode="decimal"
                           placeholder="0.000"
-                          className="w-full rounded-xl border border-[#11241F]/15 bg-[#F7F4ED] px-3 py-2.5 pe-12 text-sm text-[#222222] outline-none focus:border-[#B8964A]"
-                          dir="ltr"
+                          unit={t.goldBalance.currency}
+                          fieldLabel={t.baseera.offerTotal}
                           data-testid="input-baseera-comparison-total"
+                          decrementTestId="button-baseera-comparison-total-decrease"
+                          incrementTestId="button-baseera-comparison-total-increase"
                         />
-                        <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-xs">{t.goldBalance.currency}</span>
                       </span>
                     </label>
                   </div>

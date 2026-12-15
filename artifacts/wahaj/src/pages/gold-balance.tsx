@@ -22,6 +22,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { NumericStepper } from "@/components/ui/numeric-stepper";
 
 const KARATS = [24, 22, 21, 18] as const;
 
@@ -292,22 +293,26 @@ export default function GoldBalancePage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="mb-2 block text-sm font-medium text-[#11241F]">{t.goldBalance.weight}</FormLabel>
-                        <div className="relative">
-                          <FormControl>
-                            <input
-                              {...field}
-                              type="number"
-                              min="0"
-                              step="any"
-                              inputMode="decimal"
-                              placeholder="0.000"
-                              dir="ltr"
-                              className="w-full rounded-xl border border-[#11241F]/15 bg-[#F7F4ED] px-4 py-3 pe-16 text-sm text-[#222222] outline-none transition-colors focus:border-[#B8964A] focus:ring-2 focus:ring-[#D9B971]/20"
-                              data-testid="input-gold-weight"
-                            />
-                          </FormControl>
-                          <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-xs text-[#52665E]">{t.goldBalance.grams}</span>
-                        </div>
+                        <FormControl>
+                          <NumericStepper
+                            ref={field.ref}
+                            name={field.name}
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            onBlur={field.onBlur}
+                            step={1}
+                            min={0}
+                            max={100_000}
+                            maxDecimals={3}
+                            inputMode="decimal"
+                            placeholder="0.000"
+                            unit={t.goldBalance.grams}
+                            fieldLabel={t.goldBalance.weight}
+                            data-testid="input-gold-weight"
+                            decrementTestId="button-gold-weight-decrease"
+                            incrementTestId="button-gold-weight-increase"
+                          />
+                        </FormControl>
                         <FormMessage className="text-xs text-[#9A453C]" data-testid="error-gold-weight" />
                       </FormItem>
                     )}
@@ -318,22 +323,26 @@ export default function GoldBalancePage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="mb-2 block text-sm font-medium text-[#11241F]">{t.goldBalance.offer}</FormLabel>
-                        <div className="relative">
-                          <FormControl>
-                            <input
-                              {...field}
-                              type="number"
-                              min="0"
-                              step="any"
-                              inputMode="decimal"
-                              placeholder="0.000"
-                              dir="ltr"
-                              className="w-full rounded-xl border border-[#11241F]/15 bg-[#F7F4ED] px-4 py-3 pe-14 text-sm text-[#222222] outline-none transition-colors focus:border-[#B8964A] focus:ring-2 focus:ring-[#D9B971]/20"
-                              data-testid="input-gold-offer"
-                            />
-                          </FormControl>
-                          <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-xs text-[#52665E]">{t.goldBalance.currency}</span>
-                        </div>
+                        <FormControl>
+                          <NumericStepper
+                            ref={field.ref}
+                            name={field.name}
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            onBlur={field.onBlur}
+                            step={1}
+                            min={0}
+                            max={1_000_000_000}
+                            maxDecimals={3}
+                            inputMode="decimal"
+                            placeholder="0.000"
+                            unit={t.goldBalance.currency}
+                            fieldLabel={t.goldBalance.offer}
+                            data-testid="input-gold-offer"
+                            decrementTestId="button-gold-offer-decrease"
+                            incrementTestId="button-gold-offer-increase"
+                          />
+                        </FormControl>
                         <FormMessage className="text-xs text-[#9A453C]" data-testid="error-gold-offer" />
                       </FormItem>
                     )}
@@ -349,21 +358,27 @@ export default function GoldBalancePage() {
                         <FormLabel className="text-sm font-medium text-[#11241F]">{t.goldBalance.deduction}</FormLabel>
                         <span className="text-xs text-[#8C6A24]">{t.goldBalance.defaultDeduction}</span>
                       </div>
-                      <div className="relative max-w-[14rem]">
+                      <div className="max-w-[16rem]">
                         <FormControl>
-                          <input
-                            {...field}
-                            type="number"
-                            min="0"
-                            max="99.999"
-                            step="any"
+                          <NumericStepper
+                            ref={field.ref}
+                            name={field.name}
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            onBlur={field.onBlur}
+                            step={1}
+                            min={0}
+                            max={99.999}
+                            maxDecimals={3}
                             inputMode="decimal"
-                            dir="ltr"
-                            className="w-full rounded-xl border border-[#11241F]/15 bg-[#F7F4ED] px-4 py-3 pe-12 text-sm text-[#222222] outline-none transition-colors focus:border-[#B8964A] focus:ring-2 focus:ring-[#D9B971]/20"
+                            placeholder="2"
+                            unit={t.goldBalance.percent}
+                            fieldLabel={t.goldBalance.deduction}
                             data-testid="input-resale-deduction"
+                            decrementTestId="button-resale-deduction-decrease"
+                            incrementTestId="button-resale-deduction-increase"
                           />
                         </FormControl>
-                        <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-xs text-[#52665E]">{t.goldBalance.percent}</span>
                       </div>
                       <FormMessage className="text-xs text-[#9A453C]" data-testid="error-resale-deduction" />
                     </FormItem>

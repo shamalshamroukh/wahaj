@@ -3,7 +3,8 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { dict } from "@/lib/i18n";
+import { NumericStepper } from "@/components/ui/numeric-stepper";
+import { dict, useI18n } from "@/lib/i18n";
 import {
   createGoldWealthFormSchema,
   validateGoldWealthFile,
@@ -45,6 +46,7 @@ export function PortfolioItemForm({
   onClose: () => void;
   onSave: (values: GoldWealthFormValues, attachments: GoldWealthAttachments) => Promise<void>;
 }) {
+  const { t } = useI18n();
   const schema = useMemo(
     () => createGoldWealthFormSchema(copy),
     [copy],
@@ -193,7 +195,25 @@ export function PortfolioItemForm({
                 <FormItem>
                   <FormLabel className="text-[#11241F]">{copy.netWeight} ({copy.gram})</FormLabel>
                   <FormControl>
-                    <Input {...field} type="text" inputMode="decimal" className={amountClassName()} placeholder="0.000" disabled={mutating} data-testid="input-wealth-weight" />
+                    <NumericStepper
+                      ref={field.ref}
+                      name={field.name}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      onBlur={field.onBlur}
+                      step={1}
+                      min={0}
+                      max={999_999_999.999}
+                      maxDecimals={3}
+                      inputMode="decimal"
+                      placeholder="0.000"
+                      unit={copy.gram}
+                      fieldLabel={copy.netWeight}
+                      disabled={mutating}
+                      data-testid="input-wealth-weight"
+                      decrementTestId="button-wealth-weight-decrease"
+                      incrementTestId="button-wealth-weight-increase"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -210,7 +230,7 @@ export function PortfolioItemForm({
                     <select
                       {...field}
                       disabled={mutating}
-                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-[#D9B971] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex h-[52px] w-full rounded-xl border border-[#11241F]/15 bg-[#F7F4ED] px-3 py-2 text-sm text-[#222222] shadow-sm outline-none focus-visible:border-[#B8964A] focus-visible:ring-2 focus-visible:ring-[#D9B971]/25 disabled:cursor-not-allowed disabled:opacity-50"
                       data-testid="select-wealth-karat"
                     >
                       <option value="24">24K</option>
@@ -231,7 +251,25 @@ export function PortfolioItemForm({
                 <FormItem>
                   <FormLabel className="text-[#11241F]">{copy.purchasePrice}</FormLabel>
                   <FormControl>
-                    <Input {...field} type="text" inputMode="decimal" className={amountClassName()} placeholder="0.000" disabled={mutating} data-testid="input-wealth-purchase-price" />
+                    <NumericStepper
+                      ref={field.ref}
+                      name={field.name}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      onBlur={field.onBlur}
+                      step={1}
+                      min={0}
+                      max={999_999_999.999}
+                      maxDecimals={3}
+                      inputMode="decimal"
+                      placeholder="0.000"
+                      unit={t.goldBalance.currency}
+                      fieldLabel={copy.purchasePrice}
+                      disabled={mutating}
+                      data-testid="input-wealth-purchase-price"
+                      decrementTestId="button-wealth-purchase-price-decrease"
+                      incrementTestId="button-wealth-purchase-price-increase"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

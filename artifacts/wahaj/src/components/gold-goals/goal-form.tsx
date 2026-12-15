@@ -19,6 +19,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { NumericStepper } from "@/components/ui/numeric-stepper";
 
 type Copy = { [Key in keyof typeof import("@/lib/i18n").dict.ar.goldGoals]: string };
 
@@ -112,16 +113,23 @@ export function GoalForm({ initialValues, pricing, totalSavedKwd, saving, onSubm
             <FormItem>
               <FormLabel className="text-sm font-medium text-[#11241F]">{copy.income}</FormLabel>
               <FormControl>
-                <input
-                  {...field}
-                  type="number"
+                <NumericStepper
+                  ref={field.ref}
+                  name={field.name}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  step={1}
+                  min={0}
+                  max={999_999_999.999}
+                  maxDecimals={3}
                   inputMode="decimal"
-                  min="0"
-                  step="0.001"
-                  dir="ltr"
                   placeholder="0.000"
-                  className={textInputClass}
+                  unit={t.goldBalance.currency}
+                  fieldLabel={copy.income}
                   data-testid="input-goal-income"
+                  decrementTestId="button-goal-income-decrease"
+                  incrementTestId="button-goal-income-increase"
                 />
               </FormControl>
               <FormMessage />
@@ -135,16 +143,23 @@ export function GoalForm({ initialValues, pricing, totalSavedKwd, saving, onSubm
             <FormItem>
               <FormLabel className="text-sm font-medium text-[#11241F]">{copy.obligations}</FormLabel>
               <FormControl>
-                <input
-                  {...field}
-                  type="number"
+                <NumericStepper
+                  ref={field.ref}
+                  name={field.name}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  step={1}
+                  min={0}
+                  max={999_999_999.999}
+                  maxDecimals={3}
                   inputMode="decimal"
-                  min="0"
-                  step="0.001"
-                  dir="ltr"
                   placeholder="0.000"
-                  className={textInputClass}
+                  unit={t.goldBalance.currency}
+                  fieldLabel={copy.obligations}
                   data-testid="input-goal-obligations"
+                  decrementTestId="button-goal-obligations-decrease"
+                  incrementTestId="button-goal-obligations-increase"
                 />
               </FormControl>
               <FormMessage />
@@ -158,16 +173,23 @@ export function GoalForm({ initialValues, pricing, totalSavedKwd, saving, onSubm
             <FormItem>
               <FormLabel className="text-sm font-medium text-[#11241F]">{copy.targetWeight} ({t.goldBalance.grams})</FormLabel>
               <FormControl>
-                <input
-                  {...field}
-                  type="number"
+                <NumericStepper
+                  ref={field.ref}
+                  name={field.name}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  step={1}
+                  min={0}
+                  max={100_000}
+                  maxDecimals={3}
                   inputMode="decimal"
-                  min="0"
-                  step="0.001"
-                  dir="ltr"
                   placeholder="10.000"
-                  className={textInputClass}
+                  unit={t.goldBalance.grams}
+                  fieldLabel={copy.targetWeight}
                   data-testid="input-goal-weight"
+                  decrementTestId="button-goal-weight-decrease"
+                  incrementTestId="button-goal-weight-increase"
                 />
               </FormControl>
               <FormMessage />
@@ -205,16 +227,23 @@ export function GoalForm({ initialValues, pricing, totalSavedKwd, saving, onSubm
             <FormItem className="sm:col-span-2">
               <FormLabel className="text-sm font-medium text-[#11241F]">{copy.duration} ({copy.months})</FormLabel>
               <FormControl>
-                <input
-                  {...field}
-                  type="number"
+                <NumericStepper
+                  ref={field.ref}
+                  name={field.name}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  step={1}
+                  min={1}
+                  max={600}
+                  maxDecimals={0}
                   inputMode="numeric"
-                  min="1"
-                  step="1"
-                  dir="ltr"
                   placeholder="12"
-                  className={textInputClass}
+                  unit={copy.months}
+                  fieldLabel={copy.duration}
                   data-testid="input-goal-duration"
+                  decrementTestId="button-goal-duration-decrease"
+                  incrementTestId="button-goal-duration-increase"
                 />
               </FormControl>
               <FormMessage />
