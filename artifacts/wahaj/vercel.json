@@ -1,4 +1,7 @@
 {
+  "installCommand": "pnpm install --filter @workspace/wahaj... --frozen-lockfile",
+  "buildCommand": "pnpm run build",
+  "outputDirectory": "dist/public",
   "rewrites": [
     {
       "source": "/(.*)",
