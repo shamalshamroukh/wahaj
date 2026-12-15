@@ -15,7 +15,10 @@ router.post("/baseera", async (req, res): Promise<void> => {
   }
 
   if (result.status >= 500) {
-    req.log.warn({ status: result.status }, "BASEERA report request failed");
+    req.log.warn(
+      { status: result.status, diagnostic: result.diagnostic },
+      "BASEERA report request failed",
+    );
   }
   res.status(result.status).json(result.body);
 });

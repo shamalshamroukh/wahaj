@@ -7,6 +7,7 @@ import { analyzeBaseeraReport } from "./analysis.ts";
 
 const OPENROUTER_MODEL = "anthropic/claude-sonnet-5.5";
 const OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
+const OPENROUTER_MAX_TOKENS = 2_500;
 const AUTH_TIMEOUT_MS = 8_000;
 const OPENROUTER_TIMEOUT_MS = 30_000;
 const MINUTE_LIMIT = 3;
@@ -18,10 +19,17 @@ export interface BaseeraServerEnv {
   VITE_SUPABASE_PUBLISHABLE_KEY?: string;
 }
 
+export interface BaseeraDiagnostic {
+  stage: "config" | "auth" | "usage_limit" | "provider" | "validation";
+  upstreamStatus?: number;
+  reason?: string;
+}
+
 export interface BaseeraHttpResult {
   status: number;
   body: Record<string, unknown>;
   headers?: Record<string, string>;
+  diagnostic?: BaseeraDiagnostic;
 }
 
 type Fetcher = typeof fetch;
@@ -31,8 +39,13 @@ type UsageRow = {
   day_slot: number;
 };
 
-function error(status: number, message: string, headers?: Record<string, string>): BaseeraHttpResult {
-  return { status, body: { error: message }, headers };
+function error(
+  status: number,
+  message: string,
+  headers?: Record<string, string>,
+  diagnostic?: BaseeraDiagnostic,
+): BaseeraHttpResult {
+  return diagnostic ? { status, body: { error: message }, headers, diagnostic } : { status, body: { error: message }, headers };
 }
 
 function parseBearerToken(value: string | null | undefined): string | null {
@@ -287,15 +300,28 @@ function extractReportContent(payload: unknown): unknown {
   if (!isRecord(first) || !isRecord(first.message)) return null;
   const content = first.message.content;
   if (typeof content !== "string") return null;
+  const trimmed = content.trim();
+  const unwrapped = trimmed.startsWith("```")
+    ? trimmed.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim()
+    : trimmed;
   try {
-    return JSON.parse(content);
+    return JSON.parse(unwrapped);
   } catch {
     return null;
   }
 }
 
-function containsNumericDigits(report: unknown): boolean {
+function normalizeArabicDigits(value: string): string {
+  return value
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0));
+}
+
+function containsUnverifiedNumericClaims(report: unknown, input: BaseeraReportInput): boolean {
   if (!isRecord(report)) return true;
+  const allowedKarats = new Set<string>([String(input.primaryOffer.karat)]);
+  if (input.comparisonOffer) allowedKarats.add(String(input.comparisonOffer.karat));
+
   const text = [
     report.executiveSummary,
     report.priceTransparency,
@@ -306,7 +332,13 @@ function containsNumericDigits(report: unknown): boolean {
     ...(Array.isArray(report.sellerQuestions) ? report.sellerQuestions : []),
     report.balancedAssessment,
   ];
-  return text.some((part) => typeof part !== "string" || /[0-9٠-٩۰-۹]/.test(part));
+  return text.some((part) => {
+    if (typeof part !== "string") return true;
+    const normalized = normalizeArabicDigits(part);
+    const matches = normalized.match(/\d+(?:[.,]\d+)?/g);
+    if (!matches) return false;
+    return matches.some((token) => !allowedKarats.has(token));
+  });
 }
 
 export async function handleBaseeraReport(
@@ -338,18 +370,20 @@ export async function handleBaseeraReport(
   const publishableKey = env.VITE_SUPABASE_PUBLISHABLE_KEY;
   const openRouterKey = env.OPENROUTER_API_KEY;
   if (!supabaseUrl || !publishableKey) {
-    return error(503, "BASEERA authentication is not configured.");
+    return error(503, "BASEERA authentication is not configured.", undefined, { stage: "config", reason: "missing_supabase_env" });
   }
-  if (!openRouterKey) return error(503, "BASEERA AI is not configured.");
+  if (!openRouterKey) {
+    return error(503, "BASEERA AI is not configured.", undefined, { stage: "config", reason: "missing_openrouter_key" });
+  }
 
   let parsedSupabaseUrl: URL;
   try {
     parsedSupabaseUrl = new URL(supabaseUrl);
   } catch {
-    return error(503, "BASEERA authentication is not configured.");
+    return error(503, "BASEERA authentication is not configured.", undefined, { stage: "config", reason: "invalid_supabase_url" });
   }
   if (parsedSupabaseUrl.protocol !== "https:" && parsedSupabaseUrl.hostname !== "localhost") {
-    return error(503, "BASEERA authentication is not configured.");
+    return error(503, "BASEERA authentication is not configured.", undefined, { stage: "config", reason: "insecure_supabase_url" });
   }
 
   const fetcher = options.fetcher ?? fetch;
@@ -366,12 +400,14 @@ export async function handleBaseeraReport(
       signal: AbortSignal.timeout(AUTH_TIMEOUT_MS),
     });
   } catch {
-    return error(503, "BASEERA authentication is temporarily unavailable.");
+    return error(503, "BASEERA authentication is temporarily unavailable.", undefined, { stage: "auth", reason: "network_or_timeout" });
   }
   if (authResponse.status === 401 || authResponse.status === 403) {
-    return error(401, "Sign in to generate a BASEERA report.");
+    return error(401, "Sign in to generate a BASEERA report.", undefined, { stage: "auth", upstreamStatus: authResponse.status });
   }
-  if (!authResponse.ok) return error(503, "BASEERA authentication is temporarily unavailable.");
+  if (!authResponse.ok) {
+    return error(503, "BASEERA authentication is temporarily unavailable.", undefined, { stage: "auth", upstreamStatus: authResponse.status });
+  }
 
   const userPayload: unknown = await authResponse.json().catch(() => null);
   if (
@@ -379,7 +415,7 @@ export async function handleBaseeraReport(
     typeof userPayload.id !== "string" ||
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userPayload.id)
   ) {
-    return error(401, "Sign in to generate a BASEERA report.");
+    return error(401, "Sign in to generate a BASEERA report.", undefined, { stage: "auth", reason: "invalid_user_payload" });
   }
 
   const now = options.now ?? Date.now;
@@ -393,7 +429,9 @@ export async function handleBaseeraReport(
     },
     fetcher,
   );
-  if ("unavailable" in rate) return error(503, "BASEERA usage limits are temporarily unavailable.");
+  if ("unavailable" in rate) {
+    return error(503, "BASEERA usage limits are temporarily unavailable.", undefined, { stage: "usage_limit", reason: "supabase_usage_unavailable" });
+  }
   if (!rate.allowed) {
     return error(429, "The BASEERA report limit has been reached. Please try again later.", {
       "retry-after": String(Math.max(1, rate.retryAfter)),
@@ -412,42 +450,66 @@ export async function handleBaseeraReport(
       },
       body: JSON.stringify({
         model: OPENROUTER_MODEL,
-        max_tokens: 8192,
+        max_tokens: OPENROUTER_MAX_TOKENS,
+        reasoning: { effort: "low" },
         response_format: { type: "json_object" },
         messages: [
           {
             role: "system",
             content:
               parsed.data.language === "ar"
-                ? "أنت BASEERA، مساعد محايد لشرح تحليل شراء الذهب. أعد كائن JSON فقط بالحقول المطلوبة: executiveSummary، priceTransparency، strengths، potentialRisks، purposeAlignment، breakEvenExplanation، sellerQuestions، balancedAssessment. اكتب جميع النصوص بالعربية. لا تخترع أرقامًا أو توقعات أسعار أو عوائد. لا تقدم توصية شراء أو بيع، ولا تصف العرض بأنه عادل أو غير عادل. اشرح أن الفرق قد يشمل المصنعية والتصميم وهامش التاجر ورسومًا أخرى. بيّن أن النتائج تقديرية وليست ضمانًا. إذا كانت حالة التسعير قديمة أو مخزنة مؤقتًا، وضّح أن السعر المرجعي قد لا يعكس حركة السوق الحالية."
-                : "You are BASEERA, a neutral assistant explaining a gold-purchase analysis. Return only a JSON object with these exact fields: executiveSummary, priceTransparency, strengths, potentialRisks, purposeAlignment, breakEvenExplanation, sellerQuestions, balancedAssessment. Write every string in English. Do not invent numbers, price forecasts, or returns. Do not recommend buying or selling and do not label an offer fair or unfair. Explain that differences may include workmanship, design, retailer margins, and other charges. State that estimates are not guarantees. If pricingStatus is stale or cached, explicitly qualify the reference price as potentially outdated.",
+                ? "أنت BASEERA، مساعد محايد لشرح تحليل شراء الذهب. أعد كائن JSON فقط بهذه الحقول الثمانية الدقيقة ولا تضف أي حقول أخرى: executiveSummary، priceTransparency، strengths (مصفوفة من عنصر إلى أربعة عناصر)، potentialRisks (مصفوفة من عنصر إلى أربعة عناصر)، purposeAlignment، breakEvenExplanation، sellerQuestions (مصفوفة من سؤالين إلى خمسة أسئلة)، balancedAssessment. اكتب جميع النصوص بالعربية الفصحى الواضحة وبإيجاز (كل فقرة أقل من ستمئة حرف وكل عنصر في القوائم أقل من مئتين وعشرين حرفًا). لا تكتب أي أرقام للأسعار أو الأوزان أو النسب المئوية أو التوقعات، ولا تخترع حسابات جديدة؛ عبّر عنها وصفياً. لا تقدم توصية شراء أو بيع، ولا تصف العرض بأنه عادل أو غير عادل. اشرح أن الفرق قد يشمل المصنعية والتصميم وهامش التاجر ورسومًا أخرى. بيّن أن النتائج تقديرية وليست ضمانًا. إذا كانت حالة التسعير قديمة أو مخزنة مؤقتًا، وضّح أن السعر المرجعي قد لا يعكس حركة السوق الحالية."
+                : "You are BASEERA, a neutral assistant explaining a gold-purchase analysis. Return only a JSON object with these exact eight fields and no extra keys: executiveSummary, priceTransparency, strengths (array of 1 to 4 concise strings), potentialRisks (array of 1 to 4 concise strings), purposeAlignment, breakEvenExplanation, sellerQuestions (array of 2 to 5 concise strings), balancedAssessment. Write every string in English. Keep each paragraph concise (under 600 characters) and each list item under 220 characters. Do not write prices, weights, percentages, forecasts, or new calculations; describe the application-calculated results qualitatively. Do not recommend buying or selling and do not label an offer fair or unfair. Explain that differences may include workmanship, design, retailer margins, and other charges. State that estimates are not guarantees. If pricingStatus is stale or cached, explicitly qualify the reference price as potentially outdated.",
           },
           {
             role: "user",
             content:
               parsed.data.language === "ar"
-                ? `حلّل البيانات المحسوبة التالية وقدم شرحًا موجزًا ومتوازنًا. لا تكرر أرقامًا أو تنشئ حسابات جديدة. إذا كانت حالة الأسعار قديمة أو مخزنة مؤقتًا، وضّح أن السعر المرجعي قد لا يعكس حركة السوق الحالية. purposeAlignment يشرح الملاءمة للغرض المحدد، وbreakEvenExplanation يشرح معنى التعادل، وsellerQuestions يتضمن أسئلة عملية للبائع. البيانات: ${context}`
-                : `Analyze the following application-calculated data and provide a concise, balanced explanation. Do not repeat numerical figures or create new calculations. If pricingStatus is stale or cached, state that the reference may not reflect current market movements. purposeAlignment should discuss the stated purpose, breakEvenExplanation should explain the meaning of break-even, and sellerQuestions should provide practical questions for the seller. Data: ${context}`,
+                ? `حلّل البيانات المحسوبة التالية وقدم شرحًا موجزًا ومتوازنًا بصيغة JSON فقط. لا تكتب أرقامًا للأسعار أو الأوزان أو النسب المئوية أو حسابات جديدة. إذا كانت حالة الأسعار قديمة أو مخزنة مؤقتًا، وضّح أن السعر المرجعي قد لا يعكس حركة السوق الحالية. purposeAlignment يشرح الملاءمة للغرض المحدد، وbreakEvenExplanation يشرح معنى التعادل، وsellerQuestions يتضمن أسئلة عملية للبائع. البيانات: ${context}`
+                : `Analyze the following application-calculated data and provide a concise, balanced explanation as a JSON object only. Do not write prices, weights, percentages, or new calculations. If pricingStatus is stale or cached, state that the reference may not reflect current market movements. purposeAlignment should discuss the stated purpose, breakEvenExplanation should explain the meaning of break-even, and sellerQuestions should provide practical questions for the seller. Data: ${context}`,
           },
         ],
       }),
       signal: AbortSignal.timeout(OPENROUTER_TIMEOUT_MS),
     });
   } catch {
-    return error(503, "The AI report is temporarily unavailable. Your calculated analysis is still available.");
+    return error(
+      503,
+      "The AI report is temporarily unavailable. Your calculated analysis is still available.",
+      undefined,
+      { stage: "provider", reason: "network_or_timeout" },
+    );
   }
 
   if (!providerResponse.ok) {
-    return error(503, "The AI report is temporarily unavailable. Your calculated analysis is still available.");
+    return error(
+      503,
+      "The AI report is temporarily unavailable. Your calculated analysis is still available.",
+      undefined,
+      { stage: "provider", upstreamStatus: providerResponse.status },
+    );
   }
   const providerPayload: unknown = await providerResponse.json().catch(() => null);
   const report = extractReportContent(providerPayload);
-  if (containsNumericDigits(report)) {
-    return error(502, "BASEERA returned an invalid report. Please retry.");
+  if (containsUnverifiedNumericClaims(report, parsed.data)) {
+    return error(502, "BASEERA returned an invalid report. Please retry.", undefined, {
+      stage: "validation",
+      reason: "unverified_numeric_claims",
+    });
   }
   const strictReport = GenerateBaseeraReportResponse.shape.report.strict().safeParse(report);
-  if (!strictReport.success) return error(502, "BASEERA returned an invalid report. Please retry.");
+  if (!strictReport.success) {
+    return error(502, "BASEERA returned an invalid report. Please retry.", undefined, {
+      stage: "validation",
+      reason: "report_schema_mismatch",
+    });
+  }
   const validated = GenerateBaseeraReportResponse.strict().safeParse({ report: strictReport.data });
-  if (!validated.success) return error(502, "BASEERA returned an invalid report. Please retry.");
+  if (!validated.success) {
+    return error(502, "BASEERA returned an invalid report. Please retry.", undefined, {
+      stage: "validation",
+      reason: "response_schema_mismatch",
+    });
+  }
   return { status: 200, body: validated.data };
 }

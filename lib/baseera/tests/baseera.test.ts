@@ -247,6 +247,22 @@ test("rejects malformed AI output and does not return fabricated report content"
   assert.deepEqual(result.body, { error: "BASEERA returned an invalid report. Please retry." });
 });
 
+test("allows referencing the offer karat while rejecting financial numbers in AI narrative", async () => {
+  const { fetcher } = successfulFetchSequence({
+    ...report,
+    executiveSummary: "This 22-karat gold offer can be reviewed using the stated reference assumptions.",
+  });
+  const result = await handleBaseeraReport({
+    body: reportInput,
+    authorization: `Bearer ${authToken}`,
+    env,
+    fetcher,
+    now: () => fixedNow,
+  });
+
+  assert.equal(result.status, 200);
+});
+
 test("rejects numeric claims in AI narrative so app calculations remain authoritative", async () => {
   const { fetcher } = successfulFetchSequence({
     ...report,
