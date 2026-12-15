@@ -38,3 +38,7 @@ description: Standing user requirements for WAHAJ stack, Supabase backend, prici
 - **BASEERA AI architecture**: Deterministic gold calculations live exclusively in application code; AI narrative reports are validated to reject numeric digits so the model never invents or overrides figures. Reports are ephemeral (not persisted), authenticated with Supabase bearer tokens, rate-limited via user-scoped RLS usage slots, and call OpenRouter directly with server-side `OPENROUTER_API_KEY` for Replit and Vercel portability.
   **Why:** Prevents fabricated financial numbers, avoids privileged database RPCs, and works identically across Replit Express and Vercel serverless deployment.
   **How to apply:** Keep all future BASEERA numeric logic deterministic in shared code and never expose `OPENROUTER_API_KEY` to the browser bundle.
+
+- **Vercel TypeScript API builds**: Vercel's Node builder emits TypeScript even when the app's typecheck config uses `noEmit`; `.ts` relative imports therefore require `rewriteRelativeImportExtensions`, and BASEERA input types should derive from the exported runtime Zod schema rather than workspace barrel-only type exports.
+  **Why:** A clean Vercel build reproduced `Emit skipped` and failed to resolve generated type-only barrel exports during per-file compilation.
+  **How to apply:** Keep normal strict typechecking enabled and validate API changes with a clean Vercel build plus an import test of the emitted handler.
