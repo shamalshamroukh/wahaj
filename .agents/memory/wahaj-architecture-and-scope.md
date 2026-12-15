@@ -39,6 +39,6 @@ description: Standing user requirements for WAHAJ stack, Supabase backend, prici
   **Why:** Prevents fabricated financial numbers, avoids privileged database RPCs, and works identically across Replit Express and Vercel serverless deployment.
   **How to apply:** Keep all future BASEERA numeric logic deterministic in shared code and never expose `OPENROUTER_API_KEY` to the browser bundle.
 
-- **Vercel TypeScript API builds**: Vercel's Node builder emits TypeScript even when the app's typecheck config uses `noEmit`; `.ts` relative imports therefore require `rewriteRelativeImportExtensions`, and BASEERA input types should derive from the exported runtime Zod schema rather than workspace barrel-only type exports.
-  **Why:** A clean Vercel build reproduced `Emit skipped` and failed to resolve generated type-only barrel exports during per-file compilation.
-  **How to apply:** Keep normal strict typechecking enabled and validate API changes with a clean Vercel build plus an import test of the emitted handler.
+- **Vercel TypeScript API builds**: Vercel emits TypeScript even when local checks use `noEmit`, so relative `.ts` imports need rewriting; bundle BASEERA and API-Zod into self-contained ESM before function tracing because pnpm source exports can leave runtime imports to missing `.ts` files.
+  **Why:** Clean builds exposed both TypeScript emit constraints and a production `ERR_MODULE_NOT_FOUND` from a traced workspace symlink.
+  **How to apply:** Keep strict typechecking enabled, derive BASEERA types from its runtime Zod schema, fail the build on external bundle imports, and test the Vercel function without workspace packages installed.
